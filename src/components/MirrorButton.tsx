@@ -85,7 +85,7 @@ export default function MirrorButton({ row }: { row: TradeRow }) {
       });
       body = (await response.json().catch(() => null)) as OrderResponse | null;
       if (!response.ok) {
-        const message = typeof body?.message === "string" ? body.message : "Mirror could not build that order.";
+        const message = typeof body?.message === "string" ? body.message : "Back could not build that order.";
         setStatus({ kind: "error", message });
         return;
       }
@@ -135,18 +135,18 @@ export default function MirrorButton({ row }: { row: TradeRow }) {
         <button
           type="button"
           onClick={() => open(5)}
-          aria-label={`Mirror ${row.marketTitle} ${sideLabel} with $5`}
+          aria-label={`Back ${row.marketTitle} ${sideLabel} with $5`}
           className="h-11 rounded-full border border-black/10 px-4 text-sm font-medium transition-colors hover:bg-black/[.04] focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-white/15 dark:hover:bg-white/[.08]"
         >
-          Mirror $5
+          Back $5
         </button>
         <button
           type="button"
           onClick={() => open(25)}
-          aria-label={`Mirror ${row.marketTitle} ${sideLabel} with $25`}
+          aria-label={`Back ${row.marketTitle} ${sideLabel} with $25`}
           className="h-11 rounded-full border border-black/10 px-4 text-sm font-medium transition-colors hover:bg-black/[.04] focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-white/15 dark:hover:bg-white/[.08]"
         >
-          Mirror $25
+          Back $25
         </button>
       </div>
 
@@ -160,7 +160,7 @@ export default function MirrorButton({ row }: { row: TradeRow }) {
             className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl dark:bg-zinc-900"
           >
             <h2 id={`mirror-title-${row.id}`} className="text-lg font-semibold">
-              Mirror this trade
+              Back this trade
             </h2>
 
             <div id={`mirror-summary-${row.id}`} className="mt-4 space-y-3 text-sm">
