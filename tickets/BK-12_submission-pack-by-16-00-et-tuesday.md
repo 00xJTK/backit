@@ -5,7 +5,7 @@ requirements: [R-DIST-1, R-QUAL-3]
 state: OPEN
 owner: Muse
 estimate: 0.6d
-blocked_by: [BK-04, BK-08]
+blocked_by: [BK-04]
 gate: G5
 ---
 

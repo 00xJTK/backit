@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TICKETS = ROOT / "tickets"
 REQS = ROOT / "docs" / "REQUIREMENTS.md"
 LEDGER = TICKETS / "LEDGER.md"
-STATES = ["OPEN", "BLOCKED", "DONE", "CUT"]
+STATES = ["OPEN", "BLOCKED", "PARKED", "DONE", "CUT"]
 
 
 def field(text: str, name: str) -> str:
