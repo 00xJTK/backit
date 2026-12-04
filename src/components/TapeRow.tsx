@@ -61,7 +61,7 @@ export default function TapeRow({ row, kind = "trade", origin }: TapeRowProps) {
 
       <div className="flex min-w-0 flex-wrap items-start gap-2">
         <MirrorButton row={row} />
-        {/* TODO(BK-18): fade control — lands as MirrorButton variant="fade" once that branch compiles here. */}
+        <MirrorButton row={row} variant="fade" />
         <div className="min-w-0 flex-1">
           <ShareButton row={row} origin={origin} />
         </div>
