@@ -2,7 +2,7 @@
 id: BK-08
 title: "Studio: market to shareable link in under a minute"
 requirements: [R-FR-4, R-FR-3]
-state: OPEN
+state: PARKED
 owner: Muse
 estimate: 1d
 blocked_by: []
@@ -23,3 +23,5 @@ template with the link at the end. The live OG card previews before any of them 
 - Changing the selected market changes all three outputs and the preview together.
 - The generated dial.to link, pasted in a browser, resolves the action and shows the same odds.
 - No wallet is needed to use the Studio.
+
+## Parked 2026-12-04 on Temi's instruction: the tape is the product. Studio returns if there is time after BK-12.

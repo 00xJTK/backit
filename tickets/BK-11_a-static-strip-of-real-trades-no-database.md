@@ -2,7 +2,7 @@
 id: BK-11
 title: "A static strip of real trades, no database"
 requirements: [R-QUAL-3, R-FR-4]
-state: OPEN
+state: PARKED
 owner: Muse
 estimate: 0.3d
 blocked_by: [BK-03]
@@ -22,3 +22,5 @@ store.
 - Every link in the strip resolves to a confirmed mainnet transaction we signed.
 - The strip reads from a committed data file, not from an API call.
 - If only two trades land by Day 4, the strip shows two.
+
+## Parked 2026-12-04: superseded. The live tape from /trades does this job without a hardcoded strip.

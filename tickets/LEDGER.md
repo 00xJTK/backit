@@ -3,9 +3,9 @@
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
 **Tickets:** 18  
-**OPEN:** 9  **BLOCKED:** 2  **DONE:** 5  **CUT:** 2  
+**OPEN:** 6  **BLOCKED:** 2  **DONE:** 5  **CUT:** 2  
 **Requirements:** 11  
-**Code base:** `86d5609`  
+**Code base:** `4917ec4`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -17,10 +17,10 @@
 | BK-05 | DONE | 0.5d | G3 | R-FR-4, R-QUAL-1 | OG cards that survive a dead market | — |
 | BK-06 | DONE | 0.5d | G3 | R-FR-1, R-QUAL-1 | Perps surface: a real price, and a link that actually trades | — |
 | BK-07 | CUT | 0.4d | G3 | R-FR-1 | Perps execution: closed, because Jupiter publishes no order API | — |
-| BK-08 | OPEN | 1d | G4 | R-FR-4, R-FR-3 | Studio: market to shareable link in under a minute | — |
+| BK-08 | PARKED | 1d | G4 | R-FR-4, R-FR-3 | Studio: market to shareable link in under a minute | — |
 | BK-09 | OPEN | 0.6d | G4 | R-FR-3, R-SEC-2 | The fallback page that signs outside X | BK-03 |
-| BK-10 | OPEN | 0.5d | G4 | R-FR-1, R-FR-3 | Positions and one-click claim | BK-03 |
-| BK-11 | OPEN | 0.3d | G4 | R-QUAL-3, R-FR-4 | A static strip of real trades, no database | BK-03 |
+| BK-10 | PARKED | 0.5d | G4 | R-FR-1, R-FR-3 | Positions and one-click claim | BK-03 |
+| BK-11 | PARKED | 0.3d | G4 | R-QUAL-3, R-FR-4 | A static strip of real trades, no database | BK-03 |
 | BK-12 | OPEN | 0.6d | G5 | R-DIST-1, R-QUAL-3 | Submission pack, by 16:00 ET Tuesday | BK-04, BK-08 |
 | BK-13 | OPEN | 1.0d | G3 | R-FR-5, R-FR-3, R-QUAL-1 | The Live Conviction Tape: one screen, real backs, mirror in a tap | — |
 | BK-14 | OPEN | 0.5d | G3 | R-FR-1, R-FR-5, R-QUAL-1 | Mirror: one tap from a row to a signed position | BK-03 |
@@ -28,6 +28,12 @@
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
 | BS-02 | BLOCKED | - | - | — | DNS record backit.agoro.com.ng (Temi) | — |
 | BS-03 | CUT | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |
+
+## Problems (build-breaking)
+
+- BK-08: unknown state PARKED
+- BK-10: unknown state PARKED
+- BK-11: unknown state PARKED
 
 ## The two rules
 
