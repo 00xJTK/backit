@@ -2,7 +2,7 @@
 id: BK-16
 title: "Top traders tab: real stats, and their last visible back"
 requirements: [R-FR-5]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.4d
 blocked_by: [BK-13]
@@ -28,3 +28,7 @@ It shows what is true.
 - The tab renders with the feed empty (upstream failure) by naming the failure, not by showing an empty table.
 
 ## Restored 2026-12-04 with BK-13.
+
+## Delivered 2026-12-04
+
+Delivered inside BK-13 (merged `910b31f`). Verified in the rendered HTML: the panel states "Ranked by volume, then win rate"; rows read e.g. `70.08 % win`, `$899,764.96 volume`, `89 of 127 correct`, and where the wallet is not in the live buffer the row says "no recent back on the tape". `realisedPnlUsd` appears zero times in the page.

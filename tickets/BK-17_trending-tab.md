@@ -2,7 +2,7 @@
 id: BK-17
 title: "Trending tab: events by volume, markets expanded"
 requirements: [R-FR-5, R-FR-3]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.4d
 blocked_by: [BK-13]
@@ -28,3 +28,7 @@ the result set, but sorting is done locally on each event's own volume field.
 - Degrades to a readable message if the endpoint fails, never a blank tab.
 
 ## Restored 2026-12-04 with BK-13.
+
+## Delivered 2026-12-04
+
+Delivered inside BK-13 (merged `910b31f`). Verified in the rendered HTML: events sorted by volume (`$1.34B volume`), markets expanded beneath each event with the event title above the market title, each carrying `Back $5`, `Back $25`, `Fade $5` and `↗ Share`. Ten events, four markets each, capped as specified.
