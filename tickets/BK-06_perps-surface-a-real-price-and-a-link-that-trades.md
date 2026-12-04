@@ -2,7 +2,7 @@
 id: BK-06
 title: "Perps surface: a real price, and a link that actually trades"
 requirements: [R-FR-1, R-QUAL-1]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.5d
 blocked_by: []
@@ -46,3 +46,9 @@ call, and a fake transaction is a lie a judge can check in one click.
 - POST with `amount=4` returns 400 naming the $5 floor; POST with a malformed account returns 400.
 - `GET /api/actions/perp/DOGE` returns 400 JSON, never HTML.
 - `npx tsc --noEmit` and `npm run build` exit 0.
+
+## Merged 2026-12-04
+
+Merged into `master` and verified on a running production build: the card route returns PNG for a live market, a
+dead market, and a perp; the perp Action returns 200 with an absolute icon that itself returns `image/png`; POST returns
+the 400 quote-and-link message with no transaction field.

@@ -2,7 +2,7 @@
 id: BK-05
 title: "OG cards that survive a dead market"
 requirements: [R-FR-4, R-QUAL-1]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.5d
 blocked_by: []
@@ -26,3 +26,9 @@ It must never 500. A market that has closed, an id that does not exist, and an u
 - `file` on the fetched bytes says PNG, 1200×630.
 - Three ids: a live market, a closed one, and `doesnotexist` all return 200 and an image.
 - Prices on the card equal `Math.round(pricing.buyYesPriceUsd / 10000)` for the same market.
+
+## Merged 2026-12-04
+
+Merged into `master` and verified on a running production build: the card route returns PNG for a live market, a
+dead market, and a perp; the perp Action returns 200 with an absolute icon that itself returns `image/png`; POST returns
+the 400 quote-and-link message with no transaction field.
