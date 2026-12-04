@@ -1,0 +1,28 @@
+---
+id: BK-09
+title: "The fallback page that signs outside X"
+requirements: [R-FR-3, R-SEC-2]
+state: OPEN
+owner: Muse
+estimate: 0.6d
+blocked_by: [BK-03]
+gate: G4
+---
+
+# BK-09 — The fallback page that signs outside X
+
+## Why
+
+Most viewers will not have X unfurls. `/b/predict/[id]` is where a tap actually converts.
+
+## What it must do
+
+Server-render the market, show the amount buttons, connect Solflare or Phantom, POST for the transaction, sign it,
+send it through `NEXT_PUBLIC_SOLANA_RPC_URL`, and show the signature as a Solscan link. On mobile, in a wallet's
+in-app browser, with no wallet installed, it says so plainly and links back.
+
+## Acceptance
+
+- On a phone, one tap buys $5 YES and ends with a Solscan link that resolves.
+- With no wallet present the page explains this and does not show a dead button.
+- The price displayed matches `/api/og/predict/<id>` for the same market at the same minute.
