@@ -2,7 +2,7 @@
 id: BK-21
 title: "Wallet connect and the sign drawer, on the real page and not a harness"
 requirements: [R-FR-1, R-FR-7]
-state: OPEN
+state: CUT
 owner: Muse
 estimate: 0.4d
 blocked_by: [BK-13]
@@ -32,3 +32,9 @@ product cannot be used from the page we show them.
 - A rejected signature leaves the screen unchanged and says why.
 - Bounds enforced in the drawer and again on the server at $5 to $250.
 - Keyboard: Escape closes, focus returns to the button that opened it, focus is trapped while open.
+
+## Cut 2026-12-04
+
+Frontend, cut with BK-13. Wallet connect and the drawer are part of the screen work.
+
+Revive by setting the state back to OPEN; nothing here was deleted.

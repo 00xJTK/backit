@@ -2,7 +2,7 @@
 id: BK-17
 title: "Trending tab: events by volume, markets expanded"
 requirements: [R-FR-5, R-FR-3]
-state: OPEN
+state: CUT
 owner: Muse
 estimate: 0.4d
 blocked_by: [BK-13]
@@ -26,3 +26,9 @@ the result set, but sorting is done locally on each event's own volume field.
 - Renders at least 5 events and 10 markets from one call, sorted by volume.
 - Event title precedes market title in every card, verified in the rendered HTML.
 - Degrades to a readable message if the endpoint fails, never a blank tab.
+
+## Cut 2026-12-04
+
+Frontend, cut with BK-13.
+
+Revive by setting the state back to OPEN; nothing here was deleted.

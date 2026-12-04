@@ -2,7 +2,7 @@
 id: BK-16
 title: "Top traders tab: real stats, and their last visible back"
 requirements: [R-FR-5]
-state: OPEN
+state: CUT
 owner: Muse
 estimate: 0.4d
 blocked_by: [BK-13]
@@ -26,3 +26,9 @@ It shows what is true.
 - A wallet present in the buffer renders its back; a wallet absent renders the honest empty line, never a fabricated bet.
 - No PnL figure appears anywhere in the rendered HTML.
 - The tab renders with the feed empty (upstream failure) by naming the failure, not by showing an empty table.
+
+## Cut 2026-12-04
+
+Frontend, cut with BK-13.
+
+Revive by setting the state back to OPEN; nothing here was deleted.

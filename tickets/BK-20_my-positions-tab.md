@@ -2,7 +2,7 @@
 id: BK-20
 title: "My Positions: a fourth tab, a connected wallet, and every position, and every receipt"
 requirements: [R-FR-7, R-FR-1]
-state: OPEN
+state: CUT
 owner: Muse
 estimate: 0.4d
 blocked_by: [BK-21]
@@ -39,3 +39,9 @@ open position; with `&status=open` another returned **3**. Fields include `pubke
 - `status=open` positions render with real fields; a wallet with none shows the honest empty line.
 - `localStorage` is namespaced per wallet, so switching wallets never shows another wallet's receipts.
 - No server storage, no account, no email. Clearing `localStorage` loses only the receipts, never the positions.
+
+## Cut 2026-12-04
+
+Frontend, cut with BK-13. The positions data it reads is documented in docs/EVIDENCE_tape_api_2026-12-04.md so the screen can be rebuilt against a spec.
+
+Revive by setting the state back to OPEN; nothing here was deleted.

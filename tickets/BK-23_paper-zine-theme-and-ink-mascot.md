@@ -2,7 +2,7 @@
 id: BK-23
 title: "Paper Zine theme: tokens, texture, ink mascot"
 requirements: [R-FR-5, R-QUAL-3]
-state: OPEN
+state: CUT
 owner: Muse
 estimate: 0.4d
 blocked_by: [BK-13]
@@ -30,3 +30,9 @@ owner, a token file and an acceptance line instead of being applied freehand to 
 - Contrast measured on the four main pairs, all 4.5:1 or better.
 - The card at 1200x630 shows wordmark, tagline, event title above market title, YES/NO cents and volume.
 - Paper grain degrades to flat paper with `prefers-reduced-data` or when the texture fails to load.
+
+## Cut 2026-12-04
+
+Design direction is Gemini's (Paper Zine). Cut so the theme is not applied twice, in two different ways.
+
+Revive by setting the state back to OPEN; nothing here was deleted.

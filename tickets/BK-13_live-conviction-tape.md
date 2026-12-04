@@ -2,7 +2,7 @@
 id: BK-13
 title: "Tape shell: three tabs, one row, a buffer that holds"
 requirements: [R-FR-5, R-FR-3, R-QUAL-1]
-state: OPEN
+state: CUT
 owner: Muse
 estimate: 0.6d
 blocked_by: []
@@ -31,3 +31,9 @@ Telegram and the headline matcher stay cut. API limits per `docs/EVIDENCE_tape_a
 - Buffer test: dedupe by id, cap at 60, newest first. Filter test: $25+ excludes a $7.95 row and keeps a $53.16 row.
 - 320px to 1440px, no horizontal scroll. Four UI states per tab.
 - No route-segment `export const dynamic` (`cacheComponents: true` makes it a build error).
+
+## Cut 2026-12-04
+
+Frontend is being designed and built with Gemini outside this ledger (2026-12-04). The tape's data plumbing stays in scope; the screens come back as implementation tickets against Gemini's spec.
+
+Revive by setting the state back to OPEN; nothing here was deleted.
