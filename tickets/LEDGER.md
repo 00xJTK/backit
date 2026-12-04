@@ -3,9 +3,9 @@
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
 **Tickets:** 14  
-**OPEN:** 8  **BLOCKED:** 4  **DONE:** 2  
+**OPEN:** 7  **BLOCKED:** 4  **DONE:** 2  **CUT:** 1  
 **Requirements:** 10  
-**Code base:** `8280def`  
+**Code base:** `c970069`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -15,8 +15,8 @@
 | BK-03 | BLOCKED | 0.5d | G2 | R-FR-1, R-QUAL-3 | One real mainnet prediction trade, signed and linked | BS-01 |
 | BK-04 | BLOCKED | 0.5d | G2 | R-FR-2, R-FR-3 | HTTPS, then zero errors in the Dialect inspector | BS-02 |
 | BK-05 | OPEN | 0.5d | G3 | R-FR-4, R-QUAL-1 | OG cards that survive a dead market | — |
-| BK-06 | OPEN | 0.5d | G3 | R-FR-1, R-QUAL-1 | Perps surface: real mark prices, and an honest refusal | — |
-| BK-07 | OPEN | 0.4d | G3 | R-FR-1 | Find Jupiter's perps order path, or stop trying | — |
+| BK-06 | OPEN | 0.5d | G3 | R-FR-1, R-QUAL-1 | Perps surface: a real price, and a link that actually trades | — |
+| BK-07 | CUT | 0.4d | G3 | R-FR-1 | Perps execution: closed, because Jupiter publishes no order API | — |
 | BK-08 | OPEN | 1d | G4 | R-FR-4, R-FR-3 | Studio: market to shareable link in under a minute | — |
 | BK-09 | OPEN | 0.6d | G4 | R-FR-3, R-SEC-2 | The fallback page that signs outside X | BK-03 |
 | BK-10 | OPEN | 0.5d | G4 | R-FR-1, R-FR-3 | Positions and one-click claim | BK-03 |

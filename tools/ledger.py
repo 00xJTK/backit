@@ -29,6 +29,8 @@ def main() -> int:
     ids = {p.stem.split("_")[0] for p in TICKETS.glob("*.md")}
 
     for path in sorted(TICKETS.glob("*.md")):
+        if path.name == "LEDGER.md":
+            continue
         text = path.read_text(encoding="utf-8")
         tid = field(text, "id") or path.stem.split("_")[0]
         title = field(text, "title").strip('"')
