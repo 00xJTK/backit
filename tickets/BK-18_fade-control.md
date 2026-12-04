@@ -2,7 +2,7 @@
 id: BK-18
 title: "Fade: take the other side of the row in one tap"
 requirements: [R-FR-1, R-FR-5]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.3d
 blocked_by: [BK-14]
@@ -26,3 +26,7 @@ and one signature.
 - A YES row's Fade produces `isYes: false` in the order payload; a NO row's Fade produces `isYes: true`. Unit-tested.
 - The sheet shows the opposite side's price, not the row's price.
 - A rejected signature changes nothing and says why.
+
+## Merged 2026-12-04
+
+Merged and verified with the row wiring: `POST /api/mirror/order` for a fade of a YES row returned **200 with a 1,140-character base64 transaction**. The four side mappings pass, and a body whose `isYes` disagrees with side and variant is refused 400 before any upstream call.

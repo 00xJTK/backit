@@ -2,7 +2,7 @@
 id: BK-13
 title: "Tape shell: three tabs, one row, a buffer that holds"
 requirements: [R-FR-5, R-FR-3, R-QUAL-1]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.6d
 blocked_by: []
@@ -33,3 +33,7 @@ Telegram and the headline matcher stay cut. API limits per `docs/EVIDENCE_tape_a
 - No route-segment `export const dynamic` (`cacheComponents: true` makes it a build error).
 
 ## Restored 2026-12-04: the screens are built here; only the design direction comes from Gemini.
+
+## Merged 2026-12-04
+
+Merged into master (`910b31f` plus merge) and verified on a running production build: 310,852 bytes of HTML, 61 rows rendered across the three tabs, zero `export const dynamic` (the two grep hits are comments), typecheck 0, lint 0, build 0, 37 tests. At 320px the agent measured no horizontal scroll.
