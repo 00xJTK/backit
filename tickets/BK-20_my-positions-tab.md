@@ -1,6 +1,6 @@
 ---
 id: BK-20
-title: "My Bets: a fourth tab, a connected wallet, and receipts that never vanish"
+title: "My Positions: a fourth tab, a connected wallet, and every position, and every receipt"
 requirements: [R-FR-7, R-FR-1]
 state: OPEN
 owner: Muse
@@ -9,7 +9,7 @@ blocked_by: [BK-21]
 gate: G4
 ---
 
-# BK-20 — My Bets
+# BK-20 — My Positions
 
 A $5 back that leaves no trace reads as money gone. This tab is the answer, and it needs no database and no route.
 
@@ -22,7 +22,7 @@ open position; with `&status=open` another returned **3**. Fields include `pubke
 
 ## Build
 
-1. Fourth tab on `/`: **My Bets**, with a link to it from the wallet popover.
+1. Fourth tab on `/`: **My Positions**, with a link to it from the wallet popover.
 2. Not connected: one line, "Connect a wallet to see your bets", and the connect control.
 3. Connected: two sections, same card style as the tape.
    - **Open positions**, from `/positions?ownerPubkey=<wallet>&status=open`, each with event title, market, side, size or

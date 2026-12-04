@@ -28,3 +28,9 @@ product, so the interface should make exactly those two actions loud and everyth
 
 The ticket set is frozen by instruction on 2026-12-04. No ticket state, acceptance criterion or code changes until Temi
 lifts it. This file is the authority for copy while frozen.
+
+## Tab and nav copy
+
+- The fourth tab is **My Positions**, never "My Bets".
+- Empty state, wallet not connected: **Connect a wallet to see your positions.**
+- Empty state, connected and nothing open: **No open positions yet.**
