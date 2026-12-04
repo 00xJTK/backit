@@ -1,0 +1,116 @@
+const BASE = "https://api.jup.ag";
+const TIMEOUT_MS = 12_000;
+
+export class JupiterError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "JupiterError";
+  }
+}
+
+function headers(): Record<string, string> {
+  const key = process.env.JUPITER_API_KEY;
+  return key ? { "x-api-key": key, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
+}
+
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      ...init,
+      headers: { ...headers(), ...(init?.headers as Record<string, string> | undefined) },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: "no-store",
+    });
+  } catch {
+    throw new JupiterError("Jupiter did not answer in time. Try again in a moment.", 504);
+  }
+  const text = await res.text();
+  let body: unknown = null;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    body = null;
+  }
+  if (!res.ok) {
+    const message = (body as { message?: string } | null)?.message ?? `Jupiter returned ${res.status}.`;
+    throw new JupiterError(message, res.status === 404 ? 404 : 502);
+  }
+  return body as T;
+}
+
+export interface Pricing {
+  buyYesPriceUsd: number;
+  buyNoPriceUsd: number;
+  sellYesPriceUsd: number;
+  sellNoPriceUsd: number;
+  volume: number;
+}
+
+export interface Market {
+  provider: string;
+  marketId: string;
+  status: string;
+  title: string;
+  closeTime: number;
+  pricing: Pricing;
+  outcomes: string[];
+  marketOptions?: unknown;
+}
+
+export interface PredictionEvent {
+  eventId: string;
+  isActive: boolean;
+  category: string;
+  subcategory?: string;
+  tags?: string[];
+  metadata?: { title?: string; imageUrl?: string };
+  volumeUsd?: number;
+  volume24hr?: number;
+  closeCondition?: string;
+  markets?: Market[];
+}
+
+export async function tradingStatus(): Promise<{ trading_active: boolean }> {
+  return call<{ trading_active: boolean }>("/prediction/v1/trading-status");
+}
+
+export async function listEvents(params: { category?: string; search?: string; limit?: number } = {}) {
+  const q = new URLSearchParams();
+  if (params.category) q.set("category", params.category);
+  if (params.search) q.set("search", params.search);
+  const body = await call<{ data: PredictionEvent[] }>(`/prediction/v1/events?${q.toString()}`);
+  const events = body.data ?? [];
+  const limit = params.limit ?? 24;
+  return events.slice(0, limit);
+}
+
+export async function getMarket(marketId: string): Promise<Market> {
+  return call<Market>(`/prediction/v1/markets/${encodeURIComponent(marketId)}`);
+}
+
+export interface OrderRequest {
+  ownerPubkey: string;
+  marketId: string;
+  isYes: boolean;
+  isBuy: boolean;
+  depositMicro: string;
+  depositMint: string;
+}
+
+export interface OrderResponse {
+  transaction: string | null;
+  order?: { contracts?: string; contractsMicro?: string; avgPriceUsd?: number };
+  message?: string;
+}
+
+export async function buildPredictionOrder(body: OrderRequest): Promise<OrderResponse> {
+  return call<OrderResponse>("/prediction/v1/orders", { method: "POST", body: JSON.stringify(body) });
+}
+
+export async function positions(ownerPubkey: string) {
+  return call<{ data: unknown[] }>(`/prediction/v1/positions?ownerPubkey=${encodeURIComponent(ownerPubkey)}`);
+}
