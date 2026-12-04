@@ -2,8 +2,6 @@ import { actionError, json, optionsResponse } from "@/lib/cors";
 import { buildPredictionOrder, getMarket, JupiterError, tradingStatus } from "@/lib/jupiter";
 import { isSolanaAddress, parseUsd, priceCents, USDC_MINT, usdToMicro, MAX_USD, MIN_USD } from "@/lib/units";
 
-export const dynamic = "force-dynamic";
-
 function baseUrl(req: Request): string {
   if (process.env.NEXT_PUBLIC_APP_URL) return process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   const proto = req.headers.get("x-forwarded-proto") ?? "https";

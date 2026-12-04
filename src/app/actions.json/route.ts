@@ -1,7 +1,5 @@
 import { ACTIONS_CORS_HEADERS, actionError, json, optionsResponse } from "@/lib/cors";
 
-export const dynamic = "force-dynamic";
-
 const RULES = [
   { pathPattern: "/b/predict/**", apiPath: "/api/actions/predict/**" },
   { pathPattern: "/b/perp/**", apiPath: "/api/actions/perp/**" },
