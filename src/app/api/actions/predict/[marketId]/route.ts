@@ -49,7 +49,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ marketId: strin
       },
     });
   } catch (error) {
-    if (error instanceof JupiterError) return actionError(error.message, error.status);
+    if (error instanceof JupiterError) return actionError(error.message, 400);
     return actionError("Could not load this market. Try again.", 500);
   }
 }
@@ -97,7 +97,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ marketId: stri
       message: `Backing $${amount} ${side.toUpperCase()} on "${market.title}". Track and claim at ${baseUrl(req)}/positions`,
     });
   } catch (error) {
-    if (error instanceof JupiterError) return actionError(error.message, error.status);
+    if (error instanceof JupiterError) return actionError(error.message, 400);
     return actionError("Could not build this order. Try again.", 500);
   }
 }
