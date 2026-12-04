@@ -2,10 +2,10 @@
 
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
-**Tickets:** 21  
-**OPEN:** 9  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 5  **CUT:** 2  
-**Requirements:** 11  
-**Code base:** `29926b7`  
+**Tickets:** 22  
+**OPEN:** 10  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 5  **CUT:** 2  
+**Requirements:** 13  
+**Code base:** `3c8e672`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -28,6 +28,7 @@
 | BK-16 | OPEN | 0.4d | G3 | R-FR-5 | Top traders tab: real stats, and their last visible back | BK-13 |
 | BK-17 | OPEN | 0.4d | G3 | R-FR-5, R-FR-3 | Trending tab: events by volume, markets expanded | BK-13 |
 | BK-18 | OPEN | 0.3d | G3 | R-FR-1, R-FR-5 | Fade: take the other side of the row in one tap | BK-14 |
+| BK-19 | OPEN | 0.4d | G5 | R-DIST-2, R-FR-5 | The ninety-second demo, captured rather than described | BK-13, BK-14 |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
 | BS-02 | BLOCKED | - | - | — | DNS record backit.agoro.com.ng (Temi) | — |
 | BS-03 | CUT | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |

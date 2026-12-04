@@ -21,3 +21,12 @@ table, and fails a ticket with no requirement at all.
 
 1. Show a trade that did not happen. A mock transaction is a lie a judge can check in one click.
 2. Promise native X unfurling. We build for `dial.to` and `/b/`, and treat an X unfurl as upside.
+
+### R-FR-6 — Every row has three actions, and Fade is one of them
+A row carries **Mirror** (buy the same side), **Fade** (buy the opposite side of the same market) and **Share** (copy the
+`/b/<marketId>` link and its card). Fade shows the opposite side's own live price before signing, and its copy never
+implies a bet against a named person.
+
+### R-DIST-2 — A ninety-second demo that survives a sceptical viewer
+A single unedited capture, on mainnet, showing: the live tape moving, one Mirror, one Fade, one Share, and the resulting
+signature visible on a block explorer. No slide in place of a screen, no invented number.
