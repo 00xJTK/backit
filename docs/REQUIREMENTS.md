@@ -30,3 +30,7 @@ implies a bet against a named person.
 ### R-DIST-2 — A ninety-second demo that survives a sceptical viewer
 A single unedited capture, on mainnet, showing: the live tape moving, one Mirror, one Fade, one Share, and the resulting
 signature visible on a block explorer. No slide in place of a screen, no invented number.
+### R-FR-7 — A buyer can see what they bought, without an account
+After a signature, the position and its receipt are visible on the site itself: live positions from Jupiter for the
+connected wallet, and the signed receipts kept locally in the browser. No account, no server-side storage, no email.
+A wallet that has never bought anything gets an honest empty state with one call to action.
