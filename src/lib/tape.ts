@@ -6,6 +6,8 @@
  * Never divide a value twice, and never format one straight into JSX.
  */
 
+import { createCachedRead } from "./feed-cache.ts";
+
 export type TradeSide = "yes" | "no";
 
 export interface TradeRow {
@@ -35,12 +37,19 @@ export function microToUsd(micro: number): number {
 }
 
 export function formatCents(micro: number): string {
-  return `${microToCents(micro)}c`;
+  const cents = microToCents(micro);
+  // Long-shot markets price below a cent; "0c" would read as free, so they say "<1c".
+  if (cents === 0) return micro > 0 ? "<1c" : "0c";
+  return `${cents}c`;
 }
 
 export function formatUsd(micro: number): string {
   const usd = microToUsd(micro);
-  return usd >= 1000 ? `$${Math.round(usd).toLocaleString("en-US")}` : `$${usd.toFixed(2)}`;
+  // Cents are kept below a million dollars: a $1,207.78 back must not read as "$1,208".
+  // Above that the number is an aggregate (event volume), and an exact figure is unreadable.
+  if (usd >= 1_000_000_000) return `$${(usd / 1_000_000_000).toFixed(2)}B`;
+  if (usd >= 1_000_000) return `$${(usd / 1_000_000).toFixed(2)}M`;
+  return `$${usd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export function shortWallet(pubkey: string): string {
@@ -61,6 +70,27 @@ export interface RawTrade {
   timestamp?: string;
 }
 
+/**
+ * The feed sends `timestamp` as unix seconds ("1796423648"), not ISO. Everything downstream
+ * orders and labels rows by time, so it is normalised here once: seconds become milliseconds,
+ * an ISO string is kept, and an unusable value falls back to now rather than to 1970.
+ */
+export function toIsoTimestamp(value: unknown): string {
+  const numeric =
+    typeof value === "number" ? value : typeof value === "string" && /^\d+$/.test(value.trim()) ? Number(value) : NaN;
+  if (Number.isFinite(numeric)) {
+    // Anything past 1e12 is already milliseconds (year 2001+ in seconds is 1e9).
+    const ms = numeric > 1e12 ? numeric : numeric * 1000;
+    const date = new Date(ms);
+    if (!Number.isNaN(date.getTime())) return date.toISOString();
+  }
+  if (typeof value === "string") {
+    const parsed = Date.parse(value);
+    if (Number.isFinite(parsed)) return new Date(parsed).toISOString();
+  }
+  return new Date().toISOString();
+}
+
 /** Map one API row to the shape the UI renders. Throws on an unusable row rather than rendering a lie. */
 export function toTradeRow(raw: RawTrade): TradeRow {
   const side = String(raw.side ?? "").toLowerCase();
@@ -79,20 +109,13 @@ export function toTradeRow(raw: RawTrade): TradeRow {
     action: String(raw.action ?? "buy").toLowerCase() === "sell" ? "sell" : "buy",
     amountUsd: amount,
     priceUsd: price,
-    timestamp: String(raw.timestamp ?? new Date().toISOString()),
+    timestamp: toIsoTimestamp(raw.timestamp),
   };
 }
 
 const API = "https://api.jup.ag/prediction/v1";
-const TTL_MS = 10_000;
-let cache: { at: number; rows: TradeRow[] } | null = null;
 
-/**
- * The global feed. Cached in-process for 10s so N visitors cost one upstream call, not N:
- * the API key is a 10 rps tier and the page must not be able to exhaust it.
- */
-export async function getRecentTrades(limit = 20): Promise<TradeRow[]> {
-  if (cache && Date.now() - cache.at < TTL_MS) return cache.rows.slice(0, limit);
+const readFeed = createCachedRead(async () => {
   const key = process.env.JUPITER_API_KEY;
   const res = await fetch(`${API}/trades`, {
     headers: key ? { "x-api-key": key } : {},
@@ -109,6 +132,15 @@ export async function getRecentTrades(limit = 20): Promise<TradeRow[]> {
       // skip an unusable row; the tape shows money that is real or nothing
     }
   }
-  cache = { at: Date.now(), rows };
+  return rows;
+});
+
+/**
+ * The global feed, cached in-process for 10s so N visitors cost one upstream call, not N:
+ * the API key is a 10 rps tier and the page must not be able to exhaust it. The feed returns
+ * exactly 20 rows and ignores limit, offset and cursor, so `limit` only ever trims that page.
+ */
+export async function getRecentTrades(limit = 20): Promise<TradeRow[]> {
+  const rows = await readFeed();
   return rows.slice(0, limit);
 }

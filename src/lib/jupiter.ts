@@ -114,3 +114,11 @@ export async function buildPredictionOrder(body: OrderRequest): Promise<OrderRes
 export async function positions(ownerPubkey: string) {
   return call<{ data: unknown[] }>(`/prediction/v1/positions?ownerPubkey=${encodeURIComponent(ownerPubkey)}`);
 }
+
+/**
+ * BK-13: the tape reads through the same key, timeout and error mapping as every other Jupiter
+ * call, instead of growing a fourth HTTP wrapper with its own conventions.
+ */
+export function jupGet<T>(path: string): Promise<T> {
+  return call<T>(path);
+}
