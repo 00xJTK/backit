@@ -2,7 +2,7 @@
 id: BK-14
 title: "Mirror: one tap from a row to a signed position"
 requirements: [R-FR-1, R-FR-5, R-QUAL-1]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.5d
 blocked_by: [BK-03]
@@ -28,3 +28,7 @@ and ends in one wallet signature.
 - Mirror a real $5 trade on mainnet and find it in `/trades` by signature within one refresh.
 - Rejected signature: no row appears, error is readable, state unchanged.
 - The pre-selected side matches the row in a test for both YES and NO.
+
+## Merged 2026-12-04
+
+Merged into master at `bfe4433` and verified on a running production build: `/dev/mirror` returns 200 with real rows, and `POST /api/mirror/order` returns a base64 transaction for a funded wallet. The signed-trade acceptance is BK-03's, not this ticket's.

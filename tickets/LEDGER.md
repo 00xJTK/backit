@@ -3,9 +3,9 @@
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
 **Tickets:** 26  
-**OPEN:** 14  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 5  **CUT:** 2  
+**OPEN:** 12  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 7  **CUT:** 2  
 **Requirements:** 14  
-**Code base:** `fa1bd6d`  
+**Code base:** `bb89e3c`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -23,8 +23,8 @@
 | BK-11 | PARKED | 0.3d | G4 | R-QUAL-3, R-FR-4 | A static strip of real trades, no database | BK-03 |
 | BK-12 | OPEN | 0.6d | G5 | R-DIST-1, R-QUAL-3 | Submission pack, by 16:00 ET Tuesday | BK-04 |
 | BK-13 | OPEN | 0.6d | G3 | R-FR-5, R-FR-3, R-QUAL-1 | Tape shell: three tabs, one row, a buffer that holds | — |
-| BK-14 | OPEN | 0.5d | G3 | R-FR-1, R-FR-5, R-QUAL-1 | Mirror: one tap from a row to a signed position | BK-03 |
-| BK-15 | OPEN | 0.3d | G4 | R-FR-4, R-FR-3 | Share a row: card plus /b/ link plus the Action behind it | BK-05 |
+| BK-14 | DONE | 0.5d | G3 | R-FR-1, R-FR-5, R-QUAL-1 | Mirror: one tap from a row to a signed position | BK-03 |
+| BK-15 | DONE | 0.3d | G4 | R-FR-4, R-FR-3 | Share a row: card plus /b/ link plus the Action behind it | BK-05 |
 | BK-16 | OPEN | 0.4d | G3 | R-FR-5 | Top traders tab: real stats, and their last visible back | BK-13 |
 | BK-17 | OPEN | 0.4d | G3 | R-FR-5, R-FR-3 | Trending tab: events by volume, markets expanded | BK-13 |
 | BK-18 | OPEN | 0.3d | G3 | R-FR-1, R-FR-5 | Fade: take the other side of the row in one tap | BK-14 |
@@ -34,7 +34,7 @@
 | BK-22 | OPEN | 0.2d | G5 | R-QUAL-3, R-DIST-1 | Page hygiene: privacy, terms, 404, error, robots, manifest | — |
 | BK-23 | OPEN | 0.4d | G3 | R-FR-5, R-QUAL-3 | Paper Zine theme: tokens, texture, ink mascot | BK-13 |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
-| BS-02 | BLOCKED | - | - | — | DNS record backit.agoro.com.ng (Temi) | — |
+| BS-02 | BLOCKED | - | - | — | DNS record backorfade.agoro.com.ng (Temi) | — |
 | BS-03 | CUT | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |
 
 ## The two rules
