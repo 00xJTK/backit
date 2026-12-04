@@ -2,10 +2,10 @@
 
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
-**Tickets:** 14  
-**OPEN:** 8  **BLOCKED:** 2  **DONE:** 3  **CUT:** 1  
-**Requirements:** 10  
-**Code base:** `9b51346`  
+**Tickets:** 16  
+**OPEN:** 9  **BLOCKED:** 3  **DONE:** 3  **CUT:** 1  
+**Requirements:** 11  
+**Code base:** `1f4e342`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -22,8 +22,10 @@
 | BK-10 | OPEN | 0.5d | G4 | R-FR-1, R-FR-3 | Positions and one-click claim | BK-03 |
 | BK-11 | OPEN | 0.3d | G4 | R-QUAL-3, R-FR-4 | A static strip of real trades, no database | BK-03 |
 | BK-12 | OPEN | 0.6d | G5 | R-DIST-1, R-QUAL-3 | Submission pack, by 16:00 ET Tuesday | BK-04, BK-08 |
+| BK-13 | OPEN | 1.5d | G4 | R-FR-5, R-FR-3 | The social layer: a card in the chat, a tape of who backed what | BK-03 |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
 | BS-02 | BLOCKED | - | - | — | DNS record backit.agoro.com.ng (Temi) | — |
+| BS-03 | BLOCKED | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |
 
 ## The two rules
 

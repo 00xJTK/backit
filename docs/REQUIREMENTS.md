@@ -9,6 +9,7 @@ table, and fails a ticket with no requirement at all.
 | R-FR-2 | Every Action route and `actions.json` answers OPTIONS and carries `X-Action-Version: 2.1.3` and `X-Blockchain-Ids: solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`; CORS is `*` on reads. | API contract |
 | R-FR-3 | A Blink survives outside X: the same market is reachable and executable on the `/b/{type}/{id}` web page, because native X unfurling needs Dialect approval we do not control. | Decision 2026-12-04 |
 | R-FR-4 | The Studio turns a chosen market into a shareable link (dial.to and `/b/`), with the live OG card previewed before sharing. | PRD Module B |
+| R-FR-5 | A market is backed in public: a post shows who backed which side and at what price, and the same market shows a running split between YES and NO backers. A link without visible other backers is not this product. | Decision 2026-12-04 (Temi) |
 | R-SEC-1 | `JUPITER_API_KEY` and the RPC key never appear in a client bundle or a `NEXT_PUBLIC_*` variable that is read on the server. | Engineering rule 1 |
 | R-SEC-2 | A wallet address is validated, and an amount is bounded $5–$250 and scaled to 6 decimals, before any upstream call. | Engineering rule 4 |
 | R-QUAL-1 | No route under `/api/actions/**` returns HTML or a 500; every failure is HTTP 400 with `{ "message": "<reason>" }` and the Action headers. | Engineering rule 5 |
