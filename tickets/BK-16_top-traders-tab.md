@@ -2,7 +2,7 @@
 id: BK-16
 title: "Top traders tab: real stats, and their last visible back"
 requirements: [R-FR-5]
-state: CUT
+state: OPEN
 owner: Muse
 estimate: 0.4d
 blocked_by: [BK-13]
@@ -27,8 +27,4 @@ It shows what is true.
 - No PnL figure appears anywhere in the rendered HTML.
 - The tab renders with the feed empty (upstream failure) by naming the failure, not by showing an empty table.
 
-## Cut 2026-12-04
-
-Frontend, cut with BK-13.
-
-Revive by setting the state back to OPEN; nothing here was deleted.
+## Restored 2026-12-04 with BK-13.
