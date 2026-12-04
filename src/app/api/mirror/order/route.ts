@@ -4,7 +4,13 @@ import { buildOrderPayload, parseMirrorRequest } from "@/lib/mirror";
  * POST /api/mirror/order — builds one Jupiter prediction order for one wallet.
  *
  * The API key lives only here, in the server runtime. The browser sends { marketId, side,
- * amountUsd, account } and receives a base64 transaction it cannot alter without a signature.
+ * variant, isYes, amountUsd, account } and receives a base64 transaction it cannot alter
+ * without a signature.
+ *
+ * Back and fade are the same endpoint: the side is resolved by `variant` on the row's
+ * `side`. `parseMirrorRequest` re-checks the `isYes` the caller says it is buying against
+ * that resolution and answers 400 when they disagree, so one tap can never display one
+ * side and sign the other.
  */
 
 const ORDERS_URL = "https://api.jup.ag/prediction/v1/orders";
@@ -35,6 +41,8 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const parsed = parseMirrorRequest(body);
+  // Includes the side/isYes agreement check: a body that says "yes" while its flag says
+  // otherwise never reaches Jupiter. 400, with the reason, and nothing is built.
   if (!parsed.ok) return fail(parsed.message);
 
   const apiKey = process.env.JUPITER_API_KEY;
@@ -84,7 +92,7 @@ export async function POST(request: Request): Promise<Response> {
 
 export async function GET(): Promise<Response> {
   return Response.json(
-    { message: "Method not allowed. POST { marketId, side, amountUsd, account }." },
+    { message: "Method not allowed. POST { marketId, side, variant, isYes, amountUsd, account }." },
     { status: 405, headers: { Allow: "POST", "Cache-Control": "no-store" } },
   );
 }

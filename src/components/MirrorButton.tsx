@@ -5,6 +5,7 @@ import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { VersionedTransaction } from "@solana/web3.js";
 import { useCallback, useEffect, useState } from "react";
 
+import { oppositeSidePriceMicro, resolveIsYes, tradeSideFor, type MirrorVariant } from "@/lib/mirror";
 import { formatCents, shortWallet, type TradeRow } from "@/lib/tape";
 
 type Amount = 5 | 25;
@@ -24,15 +25,37 @@ interface OrderResponse {
 
 const EXPLORER = "https://solscan.io/tx/";
 
+const BUTTON =
+  "h-11 rounded-full border border-black/10 px-4 text-sm font-medium transition-colors hover:bg-black/[.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black dark:border-white/15 dark:hover:bg-white/[.08] dark:focus-visible:outline-white";
+
+const DIALOG_BUTTON =
+  "h-11 flex-1 rounded-full text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:opacity-50 dark:focus-visible:outline-white";
+
 function shortSignature(signature: string): string {
   return `${signature.slice(0, 8)}…${signature.slice(-8)}`;
 }
 
 /**
- * Mirror: a tape row becomes this wallet's position at the same market and side.
- * One sheet, one signature, and no row of our own — the tape reads the chain.
+ * Jupiter refuses most wallets with 400 "Insufficient funds" because it simulates the
+ * owner's balance before building the order. That is a fact about the wallet, not a
+ * crash: say what happened and say that nothing was signed.
  */
-export default function MirrorButton({ row }: { row: TradeRow }) {
+function readableFailure(raw: string | null, verb: string, amount: number): string {
+  if (!raw) return `${verb} could not build that order. Nothing was signed.`;
+  if (/insufficient/i.test(raw)) {
+    return `This wallet does not hold the USDC Jupiter needs for a $${amount} ${verb.toLowerCase()} (Jupiter: ${raw.trim()}). Nothing was signed.`;
+  }
+  return `${raw.trim()} Nothing was signed.`;
+}
+
+/**
+ * Mirror: a tape row becomes this wallet's position.
+ *
+ * `variant="back"` buys the row's own side; `variant="fade"` buys the opposite side of the
+ * same market at that side's own price. One sheet, one signature, and no row of our own —
+ * the tape reads the chain.
+ */
+export default function MirrorButton({ row, variant = "back" }: { row: TradeRow; variant?: MirrorVariant }) {
   const { connection } = useConnection();
   const { publicKey, signTransaction } = useWallet();
   const { setVisible } = useWalletModal();
@@ -40,6 +63,14 @@ export default function MirrorButton({ row }: { row: TradeRow }) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   const working = status.kind === "working";
+  const fading = variant === "fade";
+  const verb = fading ? "Fade" : "Back";
+  const rowLabel = row.side === "yes" ? "YES" : "NO";
+  const buying = tradeSideFor(row.side, variant);
+  const buyingLabel = buying === "yes" ? "YES" : "NO";
+  /** Back shows the row's own price; fade shows the other side's, derived from the same row. */
+  const priceMicro = fading ? oppositeSidePriceMicro(row.priceUsd) : row.priceUsd;
+  const priceLabel = formatCents(priceMicro);
 
   const close = useCallback(() => {
     if (working) return;
@@ -79,18 +110,24 @@ export default function MirrorButton({ row }: { row: TradeRow }) {
         body: JSON.stringify({
           marketId: row.marketId,
           side: row.side,
+          variant,
+          // The side this sheet says it is buying. The route rejects the request if the two disagree.
+          isYes: resolveIsYes(row.side, variant),
           amountUsd: amount,
           account: publicKey.toBase58(),
         }),
       });
       body = (await response.json().catch(() => null)) as OrderResponse | null;
       if (!response.ok) {
-        const message = typeof body?.message === "string" ? body.message : "Back could not build that order.";
-        setStatus({ kind: "error", message });
+        const raw = typeof body?.message === "string" ? body.message : null;
+        setStatus({ kind: "error", message: readableFailure(raw, verb, amount) });
         return;
       }
     } catch {
-      setStatus({ kind: "error", message: "Could not reach back.it. Check your connection and try again — nothing was signed." });
+      setStatus({
+        kind: "error",
+        message: `Could not reach back.it. Check your connection and try again — nothing was signed.`,
+      });
       return;
     }
 
@@ -127,52 +164,74 @@ export default function MirrorButton({ row }: { row: TradeRow }) {
     }
   }
 
-  const sideLabel = row.side === "yes" ? "YES" : "NO";
+  const titleId = `mirror-title-${row.id}-${variant}`;
+  const summaryId = `mirror-summary-${row.id}-${variant}`;
 
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => open(5)}
-          aria-label={`Back ${row.marketTitle} ${sideLabel} with $5`}
-          className="h-11 rounded-full border border-black/10 px-4 text-sm font-medium transition-colors hover:bg-black/[.04] focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-white/15 dark:hover:bg-white/[.08]"
-        >
-          Back $5
-        </button>
-        <button
-          type="button"
-          onClick={() => open(25)}
-          aria-label={`Back ${row.marketTitle} ${sideLabel} with $25`}
-          className="h-11 rounded-full border border-black/10 px-4 text-sm font-medium transition-colors hover:bg-black/[.04] focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-white/15 dark:hover:bg-white/[.08]"
-        >
-          Back $25
-        </button>
+        {fading ? (
+          <button
+            type="button"
+            onClick={() => open(5)}
+            aria-label={`Fade ${row.marketTitle} by buying ${buyingLabel} with $5`}
+            className={BUTTON}
+          >
+            Fade $5
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => open(5)}
+              aria-label={`Back ${row.marketTitle} ${rowLabel} with $5`}
+              className={BUTTON}
+            >
+              Back $5
+            </button>
+            <button
+              type="button"
+              onClick={() => open(25)}
+              aria-label={`Back ${row.marketTitle} ${rowLabel} with $25`}
+              className={BUTTON}
+            >
+              Back $25
+            </button>
+          </>
+        )}
       </div>
 
       {amount !== null && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center">
+        <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/50 p-4 sm:items-center">
           <div
             role="dialog"
             aria-modal="true"
-            aria-labelledby={`mirror-title-${row.id}`}
-            aria-describedby={`mirror-summary-${row.id}`}
-            className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl dark:bg-zinc-900"
+            aria-labelledby={titleId}
+            aria-describedby={summaryId}
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl dark:bg-zinc-900"
           >
-            <h2 id={`mirror-title-${row.id}`} className="text-lg font-semibold">
-              Back this trade
+            <h2 id={titleId} className="text-lg font-semibold">
+              {fading ? "Fade this row" : "Back this trade"}
             </h2>
 
-            <div id={`mirror-summary-${row.id}`} className="mt-4 space-y-3 text-sm">
+            <div id={summaryId} className="mt-4 space-y-3 text-sm">
+              {fading && (
+                <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                  Fade: buying {buyingLabel} at {priceLabel}
+                </p>
+              )}
               <p className="font-medium text-zinc-900 dark:text-zinc-100">{row.eventTitle}</p>
               <p className="text-zinc-600 dark:text-zinc-400">{row.marketTitle}</p>
 
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
                 <dt className="text-zinc-500 dark:text-zinc-400">Side</dt>
-                <dd className="font-medium">{sideLabel}</dd>
+                <dd className="font-medium">
+                  {buyingLabel}
+                  {fading && <span className="text-zinc-500 dark:text-zinc-400"> (opposite of this row&apos;s {rowLabel})</span>}
+                </dd>
 
                 <dt className="text-zinc-500 dark:text-zinc-400">Price</dt>
-                <dd className="font-mono">{formatCents(row.priceUsd)}</dd>
+                <dd className="font-mono">{priceLabel}</dd>
 
                 <dt className="text-zinc-500 dark:text-zinc-400">Amount</dt>
                 <dd className="font-mono">${amount}</dd>
@@ -180,6 +239,16 @@ export default function MirrorButton({ row }: { row: TradeRow }) {
                 <dt className="text-zinc-500 dark:text-zinc-400">Wallet</dt>
                 <dd className="font-mono">{publicKey ? shortWallet(publicKey.toBase58()) : "not connected"}</dd>
               </dl>
+
+              {fading && (
+                <div className="space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+                  <p>
+                    Same market, opposite side. {buyingLabel} is priced at 100c − this row&apos;s {rowLabel} at{" "}
+                    {formatCents(row.priceUsd)}.
+                  </p>
+                  <p>Not a bet against the person who posted this row — you are taking the other side of the market.</p>
+                </div>
+              )}
 
               <p className="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">1 tap + wallet signature</p>
             </div>
@@ -202,7 +271,7 @@ export default function MirrorButton({ row }: { row: TradeRow }) {
                 type="button"
                 onClick={close}
                 disabled={working}
-                className="h-11 flex-1 rounded-full border border-black/10 text-sm font-medium disabled:opacity-50 dark:border-white/15"
+                className={`${DIALOG_BUTTON} border border-black/10 dark:border-white/15`}
               >
                 {status.kind === "sent" ? "Close" : "Cancel"}
               </button>
@@ -210,9 +279,9 @@ export default function MirrorButton({ row }: { row: TradeRow }) {
                 type="button"
                 onClick={confirm}
                 disabled={working || status.kind === "sent"}
-                className="h-11 flex-1 rounded-full bg-black text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-black"
+                className={`${DIALOG_BUTTON} bg-black text-white dark:bg-white dark:text-black`}
               >
-                {publicKey ? `Confirm $${amount}` : "Connect wallet"}
+                {publicKey ? `${verb} $${amount}` : "Connect wallet"}
               </button>
             </div>
           </div>
