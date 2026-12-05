@@ -115,8 +115,13 @@ export function PredictTradeClient({ marketId, title, eventTitle, yesCents, noCe
             <div className="zine-card rounded-xl bg-mint-wash px-4 py-3">
               <div className="text-xs font-mono font-bold tracking-widest text-ink">YES</div>
               <div className="mt-1 text-3xl sm:text-4xl font-mono font-extrabold text-ink tabular-nums">
-                {yesCents}c
+                {yesCents > 0 ? `${yesCents}c` : "\u2014"}
               </div>
+              {yesCents <= 0 ? (
+                <div className="mt-1 text-[10px] font-mono font-bold uppercase tracking-wide text-ink-muted">
+                  no YES quote right now
+                </div>
+              ) : null}
             </div>
             <div className="zine-card rounded-xl bg-coral-wash px-4 py-3">
               <div className="text-xs font-mono font-bold tracking-widest text-ink">NO</div>
