@@ -34,3 +34,7 @@ product cannot be used from the page we show them.
 - Keyboard: Escape closes, focus returns to the button that opened it, focus is trapped while open.
 
 ## Restored 2026-12-04 with BK-13.
+
+## Note 2026-12-05
+
+The UI is in place from `e499964`: Connect Wallet, a $5/$25/custom stake selector that feeds every row, and `Back $5` / `Fade $5` on each row. NOT closed, because no signature has been made through it yet. That is `BK-03`.

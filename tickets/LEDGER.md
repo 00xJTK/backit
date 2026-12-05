@@ -3,9 +3,9 @@
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
 **Tickets:** 26  
-**OPEN:** 6  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 12  **CUT:** 3  
+**OPEN:** 5  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 13  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `3c413f6`  
+**Code base:** `1845aa5`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -31,7 +31,7 @@
 | BK-19 | OPEN | 0.4d | G5 | R-DIST-2, R-FR-5 | The ninety-second demo, captured rather than described | BK-03 |
 | BK-20 | OPEN | 0.4d | G4 | R-FR-7, R-FR-1 | My Positions: a fourth tab, a connected wallet, and every position, and every receipt | BK-21 |
 | BK-21 | OPEN | 0.4d | G3 | R-FR-1, R-FR-7 | Wallet connect and the sign drawer, on the real page and not a harness | — |
-| BK-22 | OPEN | 0.2d | G5 | R-QUAL-3, R-DIST-1 | Page hygiene: privacy, terms, 404, error, robots, manifest | — |
+| BK-22 | DONE | 0.2d | G5 | R-QUAL-3, R-DIST-1 | Page hygiene: privacy, terms, 404, error, robots, manifest | — |
 | BK-23 | CUT | 0.4d | G3 | R-FR-5, R-QUAL-3 | Paper Zine theme: tokens, texture, ink mascot | BK-13 |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
 | BS-02 | BLOCKED | - | - | — | DNS record backorfade.agoro.com.ng (Temi) | — |

@@ -41,3 +41,7 @@ open position; with `&status=open` another returned **3**. Fields include `pubke
 - No server storage, no account, no email. Clearing `localStorage` loses only the receipts, never the positions.
 
 ## Restored 2026-12-04 with BK-13.
+
+## Note 2026-12-05
+
+The fourth tab renders (`My Positions`) from `e499964`, and `/api/positions?ownerPubkey=` returns clean JSON for a connected wallet. NOT closed: it has never shown a real position, because none exists yet.

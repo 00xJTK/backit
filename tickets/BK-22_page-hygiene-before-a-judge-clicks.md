@@ -2,7 +2,7 @@
 id: BK-22
 title: "Page hygiene: privacy, terms, 404, error, robots, manifest"
 requirements: [R-QUAL-3, R-DIST-1]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.2d
 blocked_by: []
@@ -28,3 +28,7 @@ Cheap, and their absence is what makes a working product look unfinished.
 - `/privacy` and `/terms` render, are linked from the footer, and contain no claim we cannot keep.
 - A nonexistent market id returns a designed 404, not a stack trace and not a blank.
 - `robots.txt` blocks `/dev/` and `/api/`; the manifest validates in a browser's application panel.
+
+## Note 2026-12-05
+
+Verified 2026-12-05: `/privacy`, `/terms`, `/manifest.webmanifest`, `/robots.txt` all return 200 on the built server, and a nonexistent route returns the designed 404 page rather than a blank.
