@@ -4,6 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { InkCharacter } from "@/components/InkCharacter";
 import { getMarket, jupGet, JupiterError } from "@/lib/jupiter";
+import { requestNow } from "@/lib/clock";
 import { priceCents } from "@/lib/units";
 import { PredictTradeClient } from "@/components/PredictTradeClient";
 
@@ -49,7 +50,16 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 type LoadedMarket =
-  | { ok: true; marketId: string; title: string; eventTitle: string | null; yesCents: number; noCents: number; volumeLabel: string | null }
+  | {
+      ok: true;
+      marketId: string;
+      title: string;
+      eventTitle: string | null;
+      yesCents: number;
+      noCents: number;
+      volumeLabel: string | null;
+      closeTime: number | null;
+    }
   | { ok: false; title: string; message: string };
 
 async function loadMarket(id: string): Promise<LoadedMarket> {
@@ -79,6 +89,8 @@ async function loadMarket(id: string): Promise<LoadedMarket> {
       yesCents: priceCents(market.pricing.buyYesPriceUsd),
       noCents: priceCents(market.pricing.buyNoPriceUsd),
       volumeLabel: Number.isFinite(market.pricing.volume) ? compactUsd(market.pricing.volume) : null,
+      // BK-24's contract: unix seconds, or null when Jupiter does not publish one. Never guessed.
+      closeTime: typeof market.closeTime === "number" && Number.isFinite(market.closeTime) ? market.closeTime : null,
     };
   } catch (error) {
     const message =
@@ -87,7 +99,7 @@ async function loadMarket(id: string): Promise<LoadedMarket> {
   }
 }
 
-async function PredictMarketContent({ id }: { id: string }) {
+async function PredictMarketContent({ id, now }: { id: string; now: number }) {
   const result = await loadMarket(id);
   if (!result.ok) {
     return <MarketUnavailable title={result.title} message={result.message} />;
@@ -101,6 +113,8 @@ async function PredictMarketContent({ id }: { id: string }) {
       yesCents={result.yesCents}
       noCents={result.noCents}
       volumeLabel={result.volumeLabel}
+      closeTime={result.closeTime}
+      now={now}
     />
   );
 }
@@ -145,10 +159,12 @@ function MarketSkeleton() {
 
 async function PredictMarketRoute({ params }: { params: Promise<{ id: string }> }) {
   // `cacheComponents: true` forbids touching params outside a Suspense boundary; awaiting
-  // the request first is what tells Next this route is dynamic on purpose.
+  // the request first is what tells Next this route is dynamic on purpose — and it is what
+  // makes `now` a request time rather than a build time.
   await connection();
+  const now = requestNow();
   const { id } = await params;
-  return <PredictMarketContent id={id} />;
+  return <PredictMarketContent id={id} now={now} />;
 }
 
 export default function PredictFallbackPage({ params }: { params: Promise<{ id: string }> }) {

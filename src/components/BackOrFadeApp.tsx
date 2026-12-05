@@ -16,7 +16,8 @@ import {
 import { WalletPopover } from "@/components/WalletPopover";
 import { ExternalLinkIcon, ShareIcon, SortIcon, WalletIcon } from "@/components/ZineIcons";
 import type { OpenPosition, TraderRow, TrendingMarket, UserBetRecord } from "@/lib/feed";
-import { formatCents, formatUsd, shortWallet, type TradeRow } from "@/lib/tape";
+import { strikeLabel } from "@/lib/labels";
+import { formatCents, formatUsd, microToCents, shortWallet, type TradeRow } from "@/lib/tape";
 import { MAX_USD, MIN_USD, USDC_MINT } from "@/lib/units";
 
 type TabId = "live" | "trending" | "traders" | "bets";
@@ -27,6 +28,8 @@ interface BackOrFadeAppProps {
   initialTrades: TradeRow[];
   initialTrending: TrendingMarket[];
   initialTraders: TraderRow[];
+  /** Server epoch milliseconds: the first render of every time label is computed from this. */
+  initialNow: number;
 }
 
 const POLL_MS = 10_000;
@@ -59,11 +62,14 @@ export function BackOrFadeApp({
   initialTrades,
   initialTrending,
   initialTraders,
+  initialNow,
 }: BackOrFadeAppProps) {
   const { connection } = useConnection();
   const { publicKey, connected, disconnect } = useWallet();
   const { setVisible } = useWalletModal();
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+
+  const [nowMs, setNowMs] = useState(initialNow);
 
   const [activeTab, setActiveTab] = useState<TabId>("live");
   const [sortMode, setSortMode] = useState<SortMode>("newest");
@@ -103,6 +109,13 @@ export function BackOrFadeApp({
     return Math.min(MAX_USD, Math.max(MIN_USD, Math.round(n)));
   }, [stakeInput]);
 
+  // Labels age on their own clock: the server seeds `now`, this keeps it honest while the
+  // page sits open, without any render reading Date.now().
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
   // 10s rolling buffer poll
   useEffect(() => {
     let active = true;
@@ -112,6 +125,7 @@ export function BackOrFadeApp({
         if (!res.ok || !active) return;
         const body = (await res.json()) as { rows?: TradeRow[] };
         const incoming = body.rows ?? [];
+        setNowMs(Date.now());
         if (incoming.length === 0) return;
 
         setTrades((prev) => {
@@ -439,6 +453,7 @@ export function BackOrFadeApp({
                       key={trade.id}
                       trade={trade}
                       stakeUsd={stakeUsd}
+                      now={nowMs}
                       reaction={reactions[trade.id] ?? null}
                       isNew={newIds.has(trade.id)}
                       onSelectBet={(intent) => handleSelectBet(intent, trade.id)}
@@ -487,7 +502,9 @@ export function BackOrFadeApp({
                           {m.eventTitle}
                         </h3>
                         {m.marketTitle && m.marketTitle !== m.eventTitle && (
-                          <p className="mt-0.5 text-xs text-ink-muted">{m.marketTitle}</p>
+                          <p className="mt-0.5 text-xs text-ink-muted">
+                            {strikeLabel(m.marketTitle, microToCents(m.yesPriceUsd), null, nowMs) ?? m.marketTitle}
+                          </p>
                         )}
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
@@ -588,6 +605,7 @@ export function BackOrFadeApp({
                         <TapeRow
                           trade={recent}
                           stakeUsd={stakeUsd}
+                          now={nowMs}
                           reaction={reactions[`trader-${recent.id}`] ?? null}
                           onSelectBet={(intent) => handleSelectBet(intent, `trader-${recent.id}`)}
                           onShare={(intent) => setActiveShare(intent)}
