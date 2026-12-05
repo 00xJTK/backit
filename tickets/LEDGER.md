@@ -2,10 +2,10 @@
 
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
-**Tickets:** 29  
-**OPEN:** 8  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 13  **CUT:** 3  
+**Tickets:** 30  
+**OPEN:** 6  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 16  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `f0f4aab`  
+**Code base:** `9cd0fe0`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -33,9 +33,10 @@
 | BK-21 | OPEN | 0.4d | G3 | R-FR-1, R-FR-7 | Wallet connect and the sign drawer, on the real page and not a harness | — |
 | BK-22 | DONE | 0.2d | G5 | R-QUAL-3, R-DIST-1 | Page hygiene: privacy, terms, 404, error, robots, manifest | — |
 | BK-23 | CUT | 0.4d | G3 | R-FR-5, R-QUAL-3 | Paper Zine theme: tokens, texture, ink mascot | BK-13 |
-| BK-24 | OPEN | 0.3d | G3 | R-FR-5, R-QUAL-1 | Market truth: filter on close time, not on a stale status | — |
-| BK-25 | OPEN | 0.3d | G3 | R-FR-5, R-QUAL-3 | Say when the bet was taken, and when the market closes, in the viewer's clock | — |
-| BK-26 | OPEN | 0.2d | G3 | R-FR-5 | A strike is a target: label it, never float it | — |
+| BK-24 | DONE | 0.3d | G3 | R-FR-5, R-QUAL-1 | Market truth: filter on close time, not on a stale status | — |
+| BK-25 | DONE | 0.3d | G3 | R-FR-5, R-QUAL-3 | Say when the bet was taken, and when the market closes, in the viewer's clock | — |
+| BK-26 | DONE | 0.2d | G3 | R-FR-5 | A strike is a target: label it, never float it | — |
+| BK-27 | OPEN | 0.1d | G3 | R-QUAL-1 | Delete the trending module nothing imports | — |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
 | BS-02 | BLOCKED | - | - | — | DNS record backorfade.agoro.com.ng (Temi) | — |
 | BS-03 | CUT | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |

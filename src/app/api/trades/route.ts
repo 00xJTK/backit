@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { attachMarketMeta, resolveMarketMeta } from "@/lib/markets";
 import { getRecentTrades } from "@/lib/tape";
 
 /**
@@ -13,8 +14,9 @@ import { getRecentTrades } from "@/lib/tape";
 export async function GET() {
   try {
     const rows = await getRecentTrades(20);
+    const meta = await resolveMarketMeta(rows.map((row) => row.marketId));
     return NextResponse.json(
-      { rows, fetchedAt: new Date().toISOString() },
+      { rows: attachMarketMeta(rows, meta), fetchedAt: new Date().toISOString() },
       { headers: { "cache-control": "no-store" } },
     );
   } catch {

@@ -24,6 +24,10 @@ export interface TradeRow {
   /** micro-USD */
   priceUsd: number;
   timestamp: string;
+  /** unix seconds; null when the market could not be resolved (BK-24) */
+  closeTime?: number | null;
+  /** true only when the close time has passed, never from upstream status (BK-24) */
+  closed?: boolean;
 }
 
 const MICRO = 1_000_000;

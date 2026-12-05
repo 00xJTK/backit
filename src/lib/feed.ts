@@ -1,3 +1,4 @@
+import { attachMarketMeta, resolveMarketMeta } from "@/lib/markets";
 import { getRecentTrades, type TradeRow } from "@/lib/tape";
 import { JupiterError } from "@/lib/jupiter";
 
@@ -58,6 +59,7 @@ interface RawTrendingEvent {
   markets?: Array<{
     marketId?: string;
     status?: string;
+    closeTime?: number;
     title?: string;
     pricing?: {
       buyYesPriceUsd?: number;
@@ -87,10 +89,13 @@ export async function getTrendingMarkets(limit = 20): Promise<TrendingMarket[]> 
     const eventTitle = String(ev.metadata?.title ?? "").trim();
     const imageUrl = ev.metadata?.imageUrl ?? null;
     for (const m of ev.markets ?? []) {
-      if (!m.marketId || m.status === "closed" || m.status === "resolved") continue;
+      const closeTime = Number(m.closeTime ?? NaN);
+      const pastClose = Number.isFinite(closeTime) && closeTime * 1000 <= Date.now();
+      if (!m.marketId || m.status === "closed" || m.status === "resolved" || pastClose) continue;
       const yes = Number(m.pricing?.buyYesPriceUsd ?? NaN);
       const no = Number(m.pricing?.buyNoPriceUsd ?? NaN);
       if (!Number.isFinite(yes) || !Number.isFinite(no)) continue;
+      if (!(yes > 0) && !(no > 0)) continue;
       markets.push({
         marketId: String(m.marketId),
         eventTitle: eventTitle || String(m.title ?? "Prediction Market"),
@@ -159,8 +164,10 @@ export async function getInitialFeedData(): Promise<{
     getTrendingMarkets(20),
     getTopTraders(20),
   ]);
+  const rawTrades = tradesRes.status === "fulfilled" ? tradesRes.value : [];
+  const meta = rawTrades.length ? await resolveMarketMeta(rawTrades.map((row) => row.marketId)) : new Map();
   return {
-    trades: tradesRes.status === "fulfilled" ? tradesRes.value : [],
+    trades: attachMarketMeta(rawTrades, meta),
     trending: trendingRes.status === "fulfilled" ? trendingRes.value : [],
     traders: tradersRes.status === "fulfilled" ? tradersRes.value : [],
   };

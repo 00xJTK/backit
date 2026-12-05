@@ -2,7 +2,7 @@
 id: BK-24
 title: "Market truth: filter on close time, not on a stale status"
 requirements: [R-FR-5, R-QUAL-1]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.3d
 blocked_by: []
@@ -31,3 +31,7 @@ bettable. `search=` is also ignored by `/events`, and bisonfi five-minute market
   the 76ers payload.
 - Trending, with a fixture containing one expired and one live market, returns only the live one.
 - `/api/tape` returns `closeTime` for every row it can resolve, and `null` (not a guess) for the rest.
+
+## Delivered 2026-12-05
+
+Merged `e856f67` plus the live-path fix. Verified on a running build: `/api/tape` 20 rows, 12 resolved, 9 closed; `POLY-7411302-0` resolves `closed:true` with `closeTime` 2026-12-04T05:00Z while upstream still reports `status:"open"`. The Trending *tab* reads `feed.ts`, not the dead `trending.ts`, so the same filter and the zero-quote filter were applied there; that path was the one users see.

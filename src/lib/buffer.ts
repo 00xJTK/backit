@@ -98,6 +98,7 @@ export function parseTradeRows(value: unknown): TradeRow[] {
     const amountUsd = num(raw.amountUsd);
     const priceUsd = num(raw.priceUsd);
     const timestamp = str(raw.timestamp);
+    const closeTime = num(raw.closeTime);
     if (!id || !ownerPubkey || !marketId || eventTitle === null || marketTitle === null) continue;
     if (side !== "yes" && side !== "no") continue;
     if (amountUsd === null || priceUsd === null || !timestamp) continue;
@@ -113,6 +114,8 @@ export function parseTradeRows(value: unknown): TradeRow[] {
       amountUsd,
       priceUsd,
       timestamp,
+      closeTime: closeTime === null ? null : Math.round(closeTime),
+      closed: raw.closed === true,
     });
   }
   return rows;

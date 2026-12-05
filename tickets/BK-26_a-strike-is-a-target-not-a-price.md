@@ -2,7 +2,7 @@
 id: BK-26
 title: "A strike is a target: label it, never float it"
 requirements: [R-FR-5]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.2d
 blocked_by: []
@@ -28,3 +28,7 @@ next to a Back button, it reads as a broken price.
 - A market titled "↑ 100" renders as a target with its cents and close, on all three surfaces.
 - A market titled "No change" renders unchanged.
 - No invented spot price anywhere in the HTML.
+
+## Delivered 2026-12-05
+
+Merged `e1225e0`. Verified: `What price will Bitcoin hit …` renders `target $40,000 · 53c · closes 7 Dec 06:00 GMT+1`; long-form titles (`Pedro Sánchez`, `No change`) are untouched; no spot price is invented anywhere.

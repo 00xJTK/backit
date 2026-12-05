@@ -2,7 +2,7 @@
 id: BK-25
 title: "Say when the bet was taken, and when the market closes, in the viewer's clock"
 requirements: [R-FR-5, R-QUAL-3]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.3d
 blocked_by: []
@@ -30,3 +30,7 @@ concludes the tape is a day old. Nothing was wrong with the data; the label was.
 - A row for a market closing in four minutes says so, and the same row after the close reads "closed", with no buttons.
 - The same market renders identically in two timezones except for the wall clock, never the date.
 - No hydration warning in the browser console on the homepage.
+
+## Delivered 2026-12-05
+
+Merged `e1225e0`. Verified in a browser at Africa/Lagos: rows now read `bet 48s ago · closes in 2m`, a finished game reads `CLOSED … closed 1h ago — History only`, and no ` ET` string survives in the DOM. Client rows only carried the field after `TradeRow` and its parser learned `closeTime`/`closed`; before that the labels had nothing to print.
