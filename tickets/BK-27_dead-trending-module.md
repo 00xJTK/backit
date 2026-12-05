@@ -18,3 +18,10 @@ dead copy and appear to do nothing.
 ## Build
 
 Delete `src/lib/trending.ts` and its test, or wire the live tab to it. Not both. If deleted, `TapeTabs`/`TrendingPanel` go with it.
+
+## Note 2026-12-05 — this ruling is superseded by measurement
+
+Measured against the live feed: `lib/trending.ts` is the better implementation (10 events, 4 markets each, per-market
+volume sort, close filter) and it is the dead one; `feed.ts:getTrendingMarkets` is live and shows one 58-market board
+and nothing else. So the module to delete is the loser, not this one. `BK-30` owns the wiring; after it lands, BK-27
+means "delete `getTrendingMarkets` from `feed.ts`" and this ticket closes with it. Do not delete `trending.ts` first.

@@ -2,10 +2,10 @@
 
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
-**Tickets:** 30  
-**OPEN:** 6  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 16  **CUT:** 3  
+**Tickets:** 33  
+**OPEN:** 9  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 16  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `ece15e4`  
+**Code base:** `ee88757`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -37,6 +37,9 @@
 | BK-25 | DONE | 0.3d | G3 | R-FR-5, R-QUAL-3 | Say when the bet was taken, and when the market closes, in the viewer's clock | — |
 | BK-26 | DONE | 0.2d | G3 | R-FR-5 | A strike is a target: label it, never float it | — |
 | BK-27 | OPEN | 0.1d | G3 | R-QUAL-1 | Delete the trending module nothing imports | — |
+| BK-28 | OPEN | 0.2d | G3 | R-FR-5, R-QUAL-1 | The live tape shows fills from markets that are already closed | — |
+| BK-29 | OPEN | 0.3d | G3 | R-FR-5, R-QUAL-3 | A row does not say enough for a stranger to understand the bet | — |
+| BK-30 | OPEN | 0.3d | G3 | R-FR-5, R-QUAL-1 | Trending shows one board and prices of 0.1c and 100c | — |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
 | BS-02 | BLOCKED | - | - | — | DNS record backorfade.agoro.com.ng (Temi) | — |
 | BS-03 | CUT | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |
