@@ -2,12 +2,12 @@ const BASE = "https://api.jup.ag";
 const TIMEOUT_MS = 12_000;
 
 export class JupiterError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
     super(message);
     this.name = "JupiterError";
+    this.status = status;
   }
 }
 
