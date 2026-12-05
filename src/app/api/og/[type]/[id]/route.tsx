@@ -5,11 +5,17 @@ import { priceCents } from "@/lib/units";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
-const BG = "#0b0e14";
-const FG = "#e6edf3";
-const MUTED = "#8b949e";
-const ACCENT = "#4ec9a5";
-const LINE = "#1c232d";
+const BG = "#FAF9F6";
+const CARD = "#FFFFFF";
+const FG = "#18181B";
+const MUTED = "#52525B";
+const COBALT = "#2563EB";
+const SKY_WASH = "#DBEAFE";
+const MINT = "#10B981";
+const MINT_WASH = "#D1FAE5";
+const CORAL = "#F43F5E";
+const CORAL_WASH = "#FFE4E6";
+const LINE = "#18181B";
 const CACHE = "public, max-age=30, s-maxage=30, immutable";
 
 const PERP_MINTS: Record<string, string> = {
@@ -84,9 +90,22 @@ function priceUsd(value: number): string {
 
 function Wordmark() {
   return (
-    <div style={{ display: "flex", flexDirection: "row", alignItems: "center", fontSize: 28, color: MUTED }}>
-      <span style={{ color: ACCENT }}>back</span>
-      <span>.it</span>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "center",
+        backgroundColor: COBALT,
+        color: "#FFFFFF",
+        fontSize: 24,
+        fontWeight: 700,
+        padding: "8px 18px",
+        borderRadius: 12,
+        border: `2px solid ${LINE}`,
+        boxShadow: `3px 3px 0 ${LINE}`,
+      }}
+    >
+      Back or Fade
     </div>
   );
 }
@@ -103,8 +122,9 @@ function Shell({ children, note }: { children: ReactNode; note?: string }) {
         justifyContent: "space-between",
         backgroundColor: BG,
         color: FG,
-        padding: "52px 64px",
+        padding: "46px 60px",
         fontFamily: "sans-serif",
+        border: `8px solid ${LINE}`,
       }}
     >
       <div
@@ -113,11 +133,25 @@ function Shell({ children, note }: { children: ReactNode; note?: string }) {
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
-          height: 34,
+          height: 44,
         }}
       >
         <Wordmark />
-        <div style={{ display: "flex", fontSize: 22, color: MUTED, letterSpacing: 2 }}>SOLANA</div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 20,
+            fontWeight: 700,
+            color: COBALT,
+            backgroundColor: SKY_WASH,
+            border: `2px solid ${LINE}`,
+            borderRadius: 999,
+            padding: "6px 16px",
+            letterSpacing: 1,
+          }}
+        >
+          SOLANA BLINK
+        </div>
       </div>
       {children}
       <div
@@ -126,12 +160,29 @@ function Shell({ children, note }: { children: ReactNode; note?: string }) {
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "flex-end",
-          borderTop: `1px solid ${LINE}`,
+          borderTop: `2px dashed ${LINE}`,
           paddingTop: 18,
         }}
       >
-        <div style={{ display: "flex", fontSize: 28, color: MUTED }}>Live odds. Settle in USDC on Solana.</div>
-        {note ? <div style={{ display: "flex", fontSize: 24, color: MUTED }}>{note}</div> : null}
+        <div style={{ display: "flex", fontSize: 23, color: MUTED }}>
+          Watch live Solana prediction bets. Back them or fade them in one tap.
+        </div>
+        {note ? (
+          <div
+            style={{
+              display: "flex",
+              fontSize: 22,
+              fontWeight: 700,
+              color: FG,
+              backgroundColor: CARD,
+              border: `2px solid ${LINE}`,
+              borderRadius: 10,
+              padding: "4px 12px",
+            }}
+          >
+            {note}
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -140,32 +191,38 @@ function Shell({ children, note }: { children: ReactNode; note?: string }) {
 function FallbackCard() {
   return (
     <Shell>
-      <div style={{ display: "flex", flexDirection: "column", marginTop: 96 }}>
-        <div style={{ display: "flex", fontSize: 26, color: MUTED, letterSpacing: 3, marginBottom: 18 }}>BACK.IT</div>
-        <div style={{ display: "flex", fontSize: 84, color: FG }}>{FALLBACK_TEXT}</div>
-        <div style={{ display: "flex", fontSize: 28, color: MUTED, marginTop: 24 }}>
-          This card could not load its market.
+      <div style={{ display: "flex", flexDirection: "column", marginTop: 72 }}>
+        <div style={{ display: "flex", fontSize: 24, color: CORAL, fontWeight: 700, letterSpacing: 2, marginBottom: 14 }}>
+          BACK OR FADE · MARKET CLOSED
+        </div>
+        <div style={{ display: "flex", fontSize: 76, fontWeight: 700, color: FG }}>{FALLBACK_TEXT}</div>
+        <div style={{ display: "flex", fontSize: 26, color: MUTED, marginTop: 20 }}>
+          This market is closed or unavailable. Visit backorfade for live bets.
         </div>
       </div>
     </Shell>
   );
 }
 
-function PriceBox(props: { label: string; value: string; color: string }) {
+function PriceBox(props: { label: string; value: string; bg: string; accent: string }) {
   return (
     <div
       style={{
         display: "flex",
         flexDirection: "column",
-        border: `2px solid ${LINE}`,
+        backgroundColor: props.bg,
+        border: `2.5px solid ${LINE}`,
+        boxShadow: `4px 4px 0 ${LINE}`,
         borderRadius: 16,
-        padding: "10px 26px",
+        padding: "12px 26px",
         marginRight: 22,
         width: 240,
       }}
     >
-      <div style={{ display: "flex", fontSize: 20, color: MUTED, letterSpacing: 3 }}>{props.label}</div>
-      <div style={{ display: "flex", fontSize: 72, lineHeight: "82px", color: props.color }}>{props.value}</div>
+      <div style={{ display: "flex", fontSize: 20, fontWeight: 700, color: FG, letterSpacing: 2 }}>{props.label}</div>
+      <div style={{ display: "flex", fontSize: 68, fontWeight: 700, lineHeight: "78px", color: props.accent }}>
+        {props.value}
+      </div>
     </div>
   );
 }
@@ -174,20 +231,20 @@ function PredictCard(props: { title: string; yes: number; no: number; volume: nu
   const { lines, fontSize, lineHeight } = fittedTitle(props.title);
   return (
     <Shell note={props.volume === null ? undefined : `${compactUsd(props.volume)} vol`}>
-      <div style={{ display: "flex", flexDirection: "column", marginTop: 12 }}>
-        <div style={{ display: "flex", fontSize: 22, color: MUTED, letterSpacing: 3, marginBottom: 12 }}>
+      <div style={{ display: "flex", flexDirection: "column", marginTop: 8 }}>
+        <div style={{ display: "flex", fontSize: 20, fontWeight: 700, color: COBALT, letterSpacing: 2, marginBottom: 10 }}>
           PREDICTION MARKET
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           {lines.map((line, index) => (
-            <div key={index} style={{ display: "flex", fontSize, lineHeight, color: FG, whiteSpace: "nowrap" }}>
+            <div key={index} style={{ display: "flex", fontSize, fontWeight: 700, lineHeight, color: FG, whiteSpace: "nowrap" }}>
               {line}
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", flexDirection: "row", marginTop: 22 }}>
-          <PriceBox label="YES" value={`${props.yes}c`} color={ACCENT} />
-          <PriceBox label="NO" value={`${props.no}c`} color={FG} />
+        <div style={{ display: "flex", flexDirection: "row", marginTop: 20 }}>
+          <PriceBox label="YES" value={`${props.yes}c`} bg={MINT_WASH} accent={MINT} />
+          <PriceBox label="NO" value={`${props.no}c`} bg={CORAL_WASH} accent={CORAL} />
         </div>
       </div>
     </Shell>
@@ -202,7 +259,7 @@ function PerpCard(props: { symbol: string; price: number; change: number | null 
       <div style={{ display: "flex", flexDirection: "column", marginTop: 44 }}>
         <div style={{ display: "flex", fontSize: 26, color: MUTED, letterSpacing: 3 }}>{`PERP · ${props.symbol}`}</div>
         <div style={{ display: "flex", fontSize: 120, lineHeight: "132px", color: FG }}>{`$${priceUsd(props.price)}`}</div>
-        <div style={{ display: "flex", fontSize: 36, color: positive ? ACCENT : MUTED }}>{changeText}</div>
+        <div style={{ display: "flex", fontSize: 36, color: positive ? MINT : CORAL }}>{changeText}</div>
       </div>
     </Shell>
   );

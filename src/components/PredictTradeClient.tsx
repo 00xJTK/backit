@@ -1,0 +1,274 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useWallet } from "@solana/wallet-adapter-react";
+import { WalletReadyState } from "@solana/wallet-adapter-base";
+import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
+import { InkCharacter } from "@/components/InkCharacter";
+import { SignDrawer } from "@/components/SignDrawer";
+import type { BetIntent } from "@/components/ZineTapeRow";
+import { MAX_USD, MIN_USD } from "@/lib/units";
+
+export interface PredictTradeProps {
+  marketId: string;
+  title: string;
+  yesCents: number;
+  noCents: number;
+  volumeLabel: string | null;
+}
+
+type TradeSide = "yes" | "no";
+
+const PRESET_AMOUNTS = [5, 25] as const;
+
+function shortAddress(address: string): string {
+  return `${address.slice(0, 4)}…${address.slice(-4)}`;
+}
+
+const noopSubscribe = () => () => {};
+const getClientMounted = () => true;
+const getServerMounted = () => false;
+const getClientHref = () => window.location.href;
+const getServerHref = () => "";
+
+export function PredictTradeClient({ marketId, title, yesCents, noCents, volumeLabel }: PredictTradeProps) {
+  const { publicKey, connected, wallets, disconnect } = useWallet();
+
+  const mounted = useSyncExternalStore(noopSubscribe, getClientMounted, getServerMounted);
+  const currentUrl = useSyncExternalStore(noopSubscribe, getClientHref, getServerHref);
+  const [customAmount, setCustomAmount] = useState("10");
+  const [activeBet, setActiveBet] = useState<{ intent: BetIntent; stake: number } | null>(null);
+  const [boundsError, setBoundsError] = useState<string | null>(null);
+
+  const availableWallets = wallets.filter(
+    (w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable,
+  );
+  const noWalletDetected = mounted && availableWallets.length === 0;
+
+  function openBetDrawer(side: TradeSide, amount: number) {
+    if (!Number.isFinite(amount) || amount < MIN_USD || amount > MAX_USD) {
+      setBoundsError(`Amount must be between $${MIN_USD} and $${MAX_USD} USDC.`);
+      return;
+    }
+    setBoundsError(null);
+    const priceUsd = (side === "yes" ? yesCents : noCents) * 10_000;
+    setActiveBet({
+      stake: Math.round(amount),
+      intent: {
+        marketId,
+        eventTitle: title,
+        marketTitle: title,
+        stance: side === "yes" ? "back" : "fade",
+        side,
+        priceUsd,
+      },
+    });
+  }
+
+  function handleCustomBuy(side: TradeSide) {
+    openBetDrawer(side, Number(customAmount));
+  }
+
+  const encodedUrl = currentUrl ? encodeURIComponent(currentUrl) : "";
+  const solflareBrowseUrl = encodedUrl ? `https://solflare.com/ul/v1/browse/${encodedUrl}?ref=${encodedUrl}` : "https://solflare.com/download";
+  const phantomBrowseUrl = encodedUrl ? `https://phantom.app/ul/browse/${encodedUrl}?ref=${encodedUrl}` : "https://phantom.app/download";
+
+  return (
+    <div className="min-h-screen px-3 sm:px-4 py-8 sm:py-12">
+      <div className="mx-auto w-full max-w-xl">
+        <header className="mb-4 flex items-center justify-between px-1">
+          <Link href="/" className="inline-flex items-center gap-2 group">
+            <span className="w-8 h-8 rounded-lg bg-cobalt border-[1.5px] border-ink shadow-[2px_2px_0_#18181B] flex items-center justify-center">
+              <InkCharacter variant="mascot" className="w-5 h-5" />
+            </span>
+            <span className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-ink group-hover:text-cobalt">
+              Back or Fade
+            </span>
+          </Link>
+          <span className="px-2.5 py-0.5 text-[11px] font-mono font-bold bg-sky-wash text-cobalt border border-ink rounded-full">
+            SOLANA · USDC
+          </span>
+        </header>
+
+        <main className="paper-sheet rounded-2xl border-2 border-ink shadow-[4px_4px_0_#18181B] p-5 sm:p-7">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <span className="px-2 py-0.5 bg-sky-wash text-cobalt font-bold border border-ink rounded">
+              PREDICTION MARKET
+            </span>
+            {volumeLabel ? (
+              <span className="font-bold text-ink bg-white px-2 py-0.5 rounded border border-ink">
+                {volumeLabel} vol
+              </span>
+            ) : null}
+          </div>
+
+          <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold leading-snug text-ink">
+            {title}
+          </h1>
+
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="zine-card rounded-xl bg-mint-wash px-4 py-3">
+              <div className="text-xs font-mono font-bold tracking-widest text-ink">YES</div>
+              <div className="mt-1 text-3xl sm:text-4xl font-mono font-extrabold text-ink tabular-nums">
+                {yesCents}c
+              </div>
+            </div>
+            <div className="zine-card rounded-xl bg-coral-wash px-4 py-3">
+              <div className="text-xs font-mono font-bold tracking-widest text-ink">NO</div>
+              <div className="mt-1 text-3xl sm:text-4xl font-mono font-extrabold text-coral tabular-nums">
+                {noCents}c
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 border-t-2 border-dashed border-ink/25 pt-5">
+            {!mounted ? (
+              <div className="zine-card rounded-xl p-4 text-sm font-mono text-ink-muted">
+                Checking wallet availability…
+              </div>
+            ) : noWalletDetected ? (
+              <div className="zine-card rounded-xl p-5 space-y-4">
+                <div>
+                  <h2 className="text-base font-bold text-ink">No Solana wallet detected</h2>
+                  <p className="mt-1 text-sm text-ink-muted leading-relaxed">
+                    This browser does not have Solflare or Phantom available. On mobile, open this link inside your
+                    wallet&apos;s in-app browser; on desktop, install Solflare or Phantom to sign.
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <a
+                    href={solflareBrowseUrl}
+                    className="zine-btn inline-flex flex-1 items-center justify-center rounded-xl bg-mint px-4 py-2.5 text-sm font-extrabold text-ink"
+                  >
+                    Open in Solflare
+                  </a>
+                  <a
+                    href={phantomBrowseUrl}
+                    className="zine-btn inline-flex flex-1 items-center justify-center rounded-xl bg-cobalt px-4 py-2.5 text-sm font-extrabold text-white"
+                  >
+                    Open in Phantom
+                  </a>
+                </div>
+                <div className="pt-1">
+                  <Link href="/" className="text-xs font-mono font-bold text-cobalt hover:underline">
+                    ← Back to Live Tape
+                  </Link>
+                </div>
+              </div>
+            ) : !connected || !publicKey ? (
+              <div className="space-y-3">
+                <p className="text-sm text-ink-muted">
+                  Connect Solflare or Phantom to back YES or NO in one tap.
+                </p>
+                <WalletMultiButton />
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between rounded-xl border border-ink/30 bg-white px-3.5 py-2.5 text-xs">
+                  <span className="font-mono text-ink-muted">
+                    Connected: <span className="font-bold text-ink">{shortAddress(publicKey.toBase58())}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void disconnect()}
+                    className="font-mono font-bold text-coral hover:underline cursor-pointer"
+                  >
+                    Disconnect
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {PRESET_AMOUNTS.map((amt) => (
+                    <button
+                      key={`yes-${amt}`}
+                      type="button"
+                      onClick={() => openBetDrawer("yes", amt)}
+                      className="zine-btn rounded-xl bg-mint px-4 py-3 text-sm font-mono font-extrabold text-ink"
+                    >
+                      Back YES (${amt})
+                    </button>
+                  ))}
+                  {PRESET_AMOUNTS.map((amt) => (
+                    <button
+                      key={`no-${amt}`}
+                      type="button"
+                      onClick={() => openBetDrawer("no", amt)}
+                      className="zine-btn rounded-xl bg-coral px-4 py-3 text-sm font-mono font-extrabold text-white"
+                    >
+                      Fade NO (${amt})
+                    </button>
+                  ))}
+                </div>
+
+                <div className="zine-card rounded-xl p-3.5 space-y-2.5">
+                  <label htmlFor="custom-usd" className="block text-xs font-mono font-bold text-ink-muted">
+                    CUSTOM AMOUNT (${MIN_USD}–${MAX_USD} USDC)
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      id="custom-usd"
+                      type="number"
+                      min={MIN_USD}
+                      max={MAX_USD}
+                      step="1"
+                      value={customAmount}
+                      onChange={(e) => setCustomAmount(e.target.value)}
+                      className="w-full sm:w-32 rounded-lg border-[1.5px] border-ink bg-paper px-3 py-2 text-sm font-mono font-bold text-ink focus:outline-none tabular-nums"
+                    />
+                    <div className="flex flex-1 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleCustomBuy("yes")}
+                        className="zine-btn flex-1 rounded-lg bg-mint-wash px-3 py-2 text-sm font-extrabold text-ink"
+                      >
+                        Back YES
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCustomBuy("no")}
+                        className="zine-btn flex-1 rounded-lg bg-coral-wash px-3 py-2 text-sm font-extrabold text-coral"
+                      >
+                        Fade NO
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {boundsError && (
+              <div className="mt-4 rounded-xl border-[1.5px] border-ink bg-coral-wash p-3.5 text-xs font-mono font-bold text-coral">
+                {boundsError}
+              </div>
+            )}
+          </div>
+        </main>
+
+        <footer className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-ink-muted px-1">
+          <span>Watch live Solana prediction bets. Back them or fade them in one tap.</span>
+          <div className="flex items-center gap-3">
+            <Link href="/privacy" className="hover:text-cobalt hover:underline">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-cobalt hover:underline">
+              Terms
+            </Link>
+            <Link href="/" className="font-bold text-cobalt hover:underline">
+              backorfade
+            </Link>
+          </div>
+        </footer>
+      </div>
+
+      {activeBet && (
+        <SignDrawer
+          bet={activeBet.intent}
+          initialStake={activeBet.stake}
+          usdcBalance={null}
+          onClose={() => setActiveBet(null)}
+        />
+      )}
+    </div>
+  );
+}

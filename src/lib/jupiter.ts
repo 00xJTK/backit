@@ -112,7 +112,9 @@ export async function buildPredictionOrder(body: OrderRequest): Promise<OrderRes
 }
 
 export async function positions(ownerPubkey: string) {
-  return call<{ data: unknown[] }>(`/prediction/v1/positions?ownerPubkey=${encodeURIComponent(ownerPubkey)}`);
+  return call<{ data: unknown[] }>(
+    `/prediction/v1/positions?ownerPubkey=${encodeURIComponent(ownerPubkey)}&status=open`,
+  );
 }
 
 /**

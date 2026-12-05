@@ -1,0 +1,142 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { InkCharacter } from "@/components/InkCharacter";
+import { getMarket, JupiterError } from "@/lib/jupiter";
+import { priceCents } from "@/lib/units";
+import { PredictTradeClient } from "@/components/PredictTradeClient";
+
+function compactUsd(value: number): string {
+  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 1_000) return `$${Math.round(value / 1_000)}k`;
+  return `$${Math.round(value)}`;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const ogImage = `/api/og/predict/${encodeURIComponent(id)}`;
+
+  try {
+    const market = await getMarket(id);
+    const yes = priceCents(market.pricing.buyYesPriceUsd);
+    const no = priceCents(market.pricing.buyNoPriceUsd);
+    const title = `${market.title} — Back or Fade`;
+    const description = `YES ${yes}c · NO ${no}c. Watch live Solana prediction bets. Back them or fade them in one tap.`;
+    return {
+      title,
+      description,
+      openGraph: {
+        title,
+        description,
+        images: [{ url: ogImage, width: 1200, height: 630 }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        images: [ogImage],
+      },
+    };
+  } catch {
+    return {
+      title: "Prediction Market — Back or Fade",
+      description: "Watch live Solana prediction bets. Back them or fade them in one tap.",
+      openGraph: { images: [{ url: ogImage, width: 1200, height: 630 }] },
+      twitter: { card: "summary_large_image", images: [ogImage] },
+    };
+  }
+}
+
+type LoadedMarket =
+  | { ok: true; marketId: string; title: string; yesCents: number; noCents: number; volumeLabel: string | null }
+  | { ok: false; title: string; message: string };
+
+async function loadMarket(id: string): Promise<LoadedMarket> {
+  try {
+    const market = await getMarket(id);
+    if (market.status !== "open") {
+      return {
+        ok: false,
+        title: "Market closed",
+        message: `This market (${market.marketId}) is currently ${market.status}.`,
+      };
+    }
+
+    return {
+      ok: true,
+      marketId: market.marketId,
+      title: market.title,
+      yesCents: priceCents(market.pricing.buyYesPriceUsd),
+      noCents: priceCents(market.pricing.buyNoPriceUsd),
+      volumeLabel: Number.isFinite(market.pricing.volume) ? compactUsd(market.pricing.volume) : null,
+    };
+  } catch (error) {
+    const message =
+      error instanceof JupiterError ? error.message : "Could not load this prediction market right now.";
+    return { ok: false, title: "Market unavailable", message };
+  }
+}
+
+async function PredictMarketContent({ id }: { id: string }) {
+  const result = await loadMarket(id);
+  if (!result.ok) {
+    return <MarketUnavailable title={result.title} message={result.message} />;
+  }
+
+  return (
+    <PredictTradeClient
+      marketId={result.marketId}
+      title={result.title}
+      yesCents={result.yesCents}
+      noCents={result.noCents}
+      volumeLabel={result.volumeLabel}
+    />
+  );
+}
+
+function MarketUnavailable({ title, message }: { title: string; message: string }) {
+  return (
+    <div className="min-h-screen px-3 sm:px-4 py-10">
+      <div className="paper-sheet mx-auto max-w-xl rounded-2xl border-2 border-ink shadow-[4px_4px_0_#18181B] p-6 sm:p-8 space-y-4 text-center">
+        <InkCharacter variant="expired" className="w-20 h-16 mx-auto" />
+        <span className="inline-block px-2.5 py-0.5 text-xs font-mono font-bold bg-coral-wash text-ink border border-ink rounded">
+          BACK OR FADE · MARKET CLOSED
+        </span>
+        <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold text-ink">{title}</h1>
+        <p className="text-sm text-ink-muted max-w-md mx-auto">{message}</p>
+        <div className="pt-2">
+          <Link
+            href="/"
+            className="zine-btn inline-flex items-center justify-center bg-cobalt text-white text-xs font-extrabold px-4 py-2.5 rounded-xl"
+          >
+            ← Back to Live Tape
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MarketSkeleton() {
+  return (
+    <div className="min-h-screen px-3 sm:px-4 py-10">
+      <div className="paper-sheet mx-auto max-w-xl rounded-2xl border-2 border-ink shadow-[4px_4px_0_#18181B] p-7 space-y-4 animate-pulse">
+        <div className="h-4 w-32 rounded bg-ink/15" />
+        <div className="h-8 w-3/4 rounded bg-ink/15" />
+        <div className="grid grid-cols-2 gap-3 pt-2">
+          <div className="h-20 rounded-xl bg-white border border-ink/20" />
+          <div className="h-20 rounded-xl bg-white border border-ink/20" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default async function PredictFallbackPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return (
+    <Suspense fallback={<MarketSkeleton />}>
+      <PredictMarketContent id={id} />
+    </Suspense>
+  );
+}
