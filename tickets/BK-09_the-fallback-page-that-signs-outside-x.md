@@ -5,7 +5,7 @@ requirements: [R-FR-3, R-SEC-2]
 state: OPEN
 owner: Muse
 estimate: 0.6d
-blocked_by: [BK-03]
+blocked_by: []
 gate: G4
 ---
 
@@ -26,3 +26,7 @@ in-app browser, with no wallet installed, it says so plainly and links back.
 - On a phone, one tap buys $5 YES and ends with a Solscan link that resolves.
 - With no wallet present the page explains this and does not show a dead button.
 - The price displayed matches `/api/og/predict/<id>` for the same market at the same minute.
+
+## Unblocked 2026-12-04
+
+The page can be built and verified without a signature: it reads a market and renders it. The purchase path on the page is proven when BK-03 lands, and that is the only acceptance item that waits.
