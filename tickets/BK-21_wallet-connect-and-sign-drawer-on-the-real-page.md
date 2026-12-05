@@ -5,7 +5,7 @@ requirements: [R-FR-1, R-FR-7]
 state: OPEN
 owner: Muse
 estimate: 0.4d
-blocked_by: [BK-13]
+blocked_by: []
 gate: G3
 ---
 
