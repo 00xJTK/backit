@@ -7,7 +7,9 @@ import { WalletReadyState } from "@solana/wallet-adapter-base";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { InkCharacter } from "@/components/InkCharacter";
 import { SignDrawer } from "@/components/SignDrawer";
+import { useViewerTimeZone } from "@/components/useViewerTimeZone";
 import type { BetIntent } from "@/components/ZineTapeRow";
+import { FALLBACK_ZONE, closeLabel, strikeDetail, strikeHeadline, windowLabel } from "@/lib/labels";
 import { MAX_USD, MIN_USD } from "@/lib/units";
 
 export interface PredictTradeProps {
@@ -17,6 +19,10 @@ export interface PredictTradeProps {
   yesCents: number;
   noCents: number;
   volumeLabel: string | null;
+  /** BK-24's contract: unix seconds, or null when Jupiter publishes none. */
+  closeTime: number | null;
+  /** Server-provided epoch milliseconds; no render reads the wall clock. */
+  now: number;
 }
 
 type TradeSide = "yes" | "no";
@@ -33,14 +39,33 @@ const getServerMounted = () => false;
 const getClientHref = () => window.location.href;
 const getServerHref = () => "";
 
-export function PredictTradeClient({ marketId, title, eventTitle, yesCents, noCents, volumeLabel }: PredictTradeProps) {
+export function PredictTradeClient({
+  marketId,
+  title,
+  eventTitle,
+  yesCents,
+  noCents,
+  volumeLabel,
+  closeTime,
+  now,
+}: PredictTradeProps) {
   const { publicKey, connected, wallets, disconnect } = useWallet();
 
   const mounted = useSyncExternalStore(noopSubscribe, getClientMounted, getServerMounted);
   const currentUrl = useSyncExternalStore(noopSubscribe, getClientHref, getServerHref);
+  const timeZone = useViewerTimeZone() ?? FALLBACK_ZONE;
   const [customAmount, setCustomAmount] = useState("10");
   const [activeBet, setActiveBet] = useState<{ intent: BetIntent; stake: number } | null>(null);
   const [boundsError, setBoundsError] = useState<string | null>(null);
+
+  // One set of words for this market, on the row, here and on the card: a strike is a target,
+  // and every time is either relative or carries a zone.
+  const headline = strikeHeadline(title);
+  const target = strikeDetail(title, yesCents, closeTime, now, timeZone);
+  const close = closeLabel(closeTime, now, timeZone);
+  const shownTitle = headline ?? windowLabel(title, now, timeZone);
+  const shownEventTitle = eventTitle ? windowLabel(eventTitle, now, timeZone) : null;
+  const detail = target ?? (close === null ? null : `Market ${close}`);
 
   const availableWallets = wallets.filter(
     (w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable,
@@ -104,12 +129,20 @@ export function PredictTradeClient({ marketId, title, eventTitle, yesCents, noCe
             ) : null}
           </div>
 
-          {eventTitle ? (
-            <p className="mb-1 text-sm font-mono font-bold uppercase tracking-wide text-ink-muted">{eventTitle}</p>
+          {shownEventTitle ? (
+            <p className="mb-1 text-sm font-mono font-bold uppercase tracking-wide text-ink-muted">{shownEventTitle}</p>
           ) : null}
           <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold leading-snug text-ink">
-            {title}
+            {shownTitle}
           </h1>
+
+          <div className="mt-2 min-h-[22px] flex flex-wrap items-center gap-2 text-[11px] font-mono">
+            {detail !== null ? (
+              <span className="px-2 py-0.5 font-bold bg-mint-wash border border-ink rounded-md tabular-nums">
+                {detail}
+              </span>
+            ) : null}
+          </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="zine-card rounded-xl bg-mint-wash px-4 py-3">

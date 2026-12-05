@@ -2,7 +2,16 @@
 
 import { InkCharacter } from "@/components/InkCharacter";
 import { ShareIcon } from "@/components/ZineIcons";
-import { formatCents, formatUsd, shortWallet, type TradeRow, type TradeSide } from "@/lib/tape";
+import { useViewerTimeZone } from "@/components/useViewerTimeZone";
+import { FALLBACK_ZONE, betAge, closeLabel, strikeLabel, windowLabel, type MarketTiming } from "@/lib/labels";
+import {
+  formatCents,
+  formatUsd,
+  microToCents,
+  shortWallet,
+  type TradeRow,
+  type TradeSide,
+} from "@/lib/tape";
 
 export type RowReaction = "back" | "fade" | null;
 
@@ -25,35 +34,49 @@ export interface ShareIntent {
 }
 
 interface TapeRowProps {
-  trade: TradeRow;
+  trade: TradeRow & MarketTiming;
   stakeUsd: number;
+  /** Server-provided epoch milliseconds. Renders never read the wall clock themselves. */
+  now: number;
   reaction?: RowReaction;
   isNew?: boolean;
   onSelectBet: (intent: BetIntent) => void;
   onShare: (intent: ShareIntent) => void;
 }
 
-function relativeTime(iso: string): string {
-  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-  if (diffSec < 60) return `${diffSec}s ago`;
-  const mins = Math.floor(diffSec / 60);
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  return `${hrs}h ago`;
-}
-
+/**
+ * One back on the tape. Two facts are always printed: when the bet was taken ("32s ago")
+ * and when it matters ("closes in 4m" / "closed 20h ago"). A row without a close time
+ * prints the bet's own time and says nothing about a close it does not know.
+ */
 export function TapeRow({
   trade,
   stakeUsd,
+  now,
   reaction = null,
   isNew = false,
   onSelectBet,
   onShare,
 }: TapeRowProps) {
+  const timeZone = useViewerTimeZone() ?? FALLBACK_ZONE;
   const isYes = trade.side === "yes";
   const fadeSide: TradeSide = isYes ? "no" : "yes";
   const fadePriceUsd = Math.max(10_000, 1_000_000 - trade.priceUsd);
-  const title = trade.eventTitle || trade.marketTitle || "Prediction Market";
+
+  const closeTime = typeof trade.closeTime === "number" && Number.isFinite(trade.closeTime) ? trade.closeTime : null;
+  // The feed's flag decides when it is present; a close time already in the past is closed
+  // even if the flag has not caught up, because the clock is the truth and a status is not.
+  const closed = trade.closed === true || (closeTime !== null && closeTime * 1000 <= now);
+  const close = closeLabel(closeTime, now, timeZone) ?? (closed ? "closed" : null);
+
+  const cents = microToCents(trade.priceUsd);
+  // No close segment here: the row prints the close on its own labelled line just below,
+  // and one fact said twice reads as noise. The target and its price are what the strike
+  // adds, so a bare "↑ 100" never sits next to a Back button unlabelled.
+  const strike = strikeLabel(trade.marketTitle, cents, null, now, timeZone);
+  const eventTitle = windowLabel(trade.eventTitle, now, timeZone);
+  const marketTitle = windowLabel(trade.marketTitle, now, timeZone);
+  const title = eventTitle || strike || marketTitle || "Prediction Market";
 
   return (
     <article
@@ -66,10 +89,15 @@ export function TapeRow({
 
       <div className="relative z-10">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="relative flex flex-wrap items-center gap-1.5">
+          <div className="relative flex flex-wrap items-center gap-1.5 min-w-0">
             {isNew && (
               <span className="px-1.5 py-0.5 text-[10px] font-mono font-extrabold bg-cobalt text-white border border-ink rounded">
                 NEW
+              </span>
+            )}
+            {closed && (
+              <span className="px-1.5 py-0.5 text-[10px] font-mono font-extrabold bg-coral-wash text-ink border border-ink rounded">
+                CLOSED
               </span>
             )}
             <span className="font-mono font-bold bg-paper px-1.5 py-0.5 rounded border border-ink/30">
@@ -105,55 +133,72 @@ export function TapeRow({
               </svg>
             )}
           </div>
-
-          <span className="font-mono text-[11px] text-ink-muted tabular-nums">
-            {relativeTime(trade.timestamp)}
-          </span>
         </div>
 
         <h3 className="mt-2 font-bold text-[15px] leading-snug text-ink line-clamp-2">{title}</h3>
         {trade.marketTitle && trade.eventTitle && trade.marketTitle !== trade.eventTitle && (
-          <p className="mt-0.5 text-xs text-ink-muted truncate">{trade.marketTitle}</p>
+          <p className="mt-0.5 text-xs text-ink-muted truncate">{strike ?? marketTitle}</p>
         )}
+
+        {/* The two facts, both labelled: when it was taken, and when it stops mattering. */}
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tabular-nums">
+          <span className="text-ink-muted">bet {betAge(trade.timestamp, now)}</span>
+          {close !== null && (
+            <>
+              <span aria-hidden="true" className="text-ink/25">
+                ·
+              </span>
+              <span className={closed ? "text-coral font-bold" : "text-ink-muted"}>{close}</span>
+            </>
+          )}
+        </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                onSelectBet({
-                  marketId: trade.marketId,
-                  eventTitle: trade.eventTitle,
-                  marketTitle: trade.marketTitle,
-                  stance: "back",
-                  side: trade.side,
-                  priceUsd: trade.priceUsd,
-                  originalWallet: trade.ownerPubkey,
-                  originalAmountUsd: trade.amountUsd,
-                })
-              }
-              className="zine-btn min-h-[40px] bg-mint text-ink text-xs font-extrabold px-3.5 py-1.5 rounded-lg font-mono tabular-nums"
-            >
-              Back ${stakeUsd}
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onSelectBet({
-                  marketId: trade.marketId,
-                  eventTitle: trade.eventTitle,
-                  marketTitle: trade.marketTitle,
-                  stance: "fade",
-                  side: fadeSide,
-                  priceUsd: fadePriceUsd,
-                  originalWallet: trade.ownerPubkey,
-                  originalAmountUsd: trade.amountUsd,
-                })
-              }
-              className="zine-btn min-h-[40px] bg-coral text-white text-xs font-extrabold px-3.5 py-1.5 rounded-lg font-mono tabular-nums"
-            >
-              Fade ${stakeUsd}
-            </button>
+            {closed ? (
+              <span className="font-mono text-[11px] font-bold text-ink-muted">
+                History only — this market is closed
+              </span>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSelectBet({
+                      marketId: trade.marketId,
+                      eventTitle: trade.eventTitle,
+                      marketTitle: trade.marketTitle,
+                      stance: "back",
+                      side: trade.side,
+                      priceUsd: trade.priceUsd,
+                      originalWallet: trade.ownerPubkey,
+                      originalAmountUsd: trade.amountUsd,
+                    })
+                  }
+                  className="zine-btn min-h-[40px] bg-mint text-ink text-xs font-extrabold px-3.5 py-1.5 rounded-lg font-mono tabular-nums"
+                >
+                  Back ${stakeUsd}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSelectBet({
+                      marketId: trade.marketId,
+                      eventTitle: trade.eventTitle,
+                      marketTitle: trade.marketTitle,
+                      stance: "fade",
+                      side: fadeSide,
+                      priceUsd: fadePriceUsd,
+                      originalWallet: trade.ownerPubkey,
+                      originalAmountUsd: trade.amountUsd,
+                    })
+                  }
+                  className="zine-btn min-h-[40px] bg-coral text-white text-xs font-extrabold px-3.5 py-1.5 rounded-lg font-mono tabular-nums"
+                >
+                  Fade ${stakeUsd}
+                </button>
+              </>
+            )}
           </div>
 
           <button

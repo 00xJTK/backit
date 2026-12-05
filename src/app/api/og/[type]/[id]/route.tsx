@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import type { ReactElement, ReactNode } from "react";
 import { getMarket } from "@/lib/jupiter";
+import { closeLabel, strikeDetail, strikeHeadline } from "@/lib/labels";
 import { priceCents } from "@/lib/units";
 
 const WIDTH = 1200;
@@ -227,7 +228,7 @@ function PriceBox(props: { label: string; value: string; bg: string; accent: str
   );
 }
 
-function PredictCard(props: { title: string; yes: number; no: number; volume: number | null }) {
+function PredictCard(props: { title: string; yes: number; no: number; volume: number | null; detail: string | null }) {
   const { lines, fontSize, lineHeight } = fittedTitle(props.title);
   return (
     <Shell note={props.volume === null ? undefined : `${compactUsd(props.volume)} vol`}>
@@ -246,6 +247,11 @@ function PredictCard(props: { title: string; yes: number; no: number; volume: nu
           <PriceBox label="YES" value={`${props.yes}c`} bg={MINT_WASH} accent={MINT} />
           <PriceBox label="NO" value={`${props.no}c`} bg={CORAL_WASH} accent={CORAL} />
         </div>
+        {props.detail ? (
+          <div style={{ display: "flex", fontSize: 24, fontWeight: 700, color: MUTED, marginTop: 14 }}>
+            {props.detail}
+          </div>
+        ) : null}
       </div>
     </Shell>
   );
@@ -343,7 +349,22 @@ export async function GET(_req: Request, ctx: { params: Promise<{ type: string; 
         const no = priceCents(market.pricing.buyNoPriceUsd);
         if (!Number.isFinite(yes) || !Number.isFinite(no)) return fallbackResponse();
         const volume = Number.isFinite(market.pricing.volume) ? market.pricing.volume : null;
-        return toImage(<PredictCard title={market.title} yes={yes} no={no} volume={volume} />);
+
+        // The card is rendered at request time, so it may read the clock once and label the
+        // close exactly as the page does. A card has no reader zone, so it says UTC — never
+        // a bare date. A bare strike becomes "target $100", never a floating price.
+        const now = Date.now();
+        const closeTime =
+          typeof market.closeTime === "number" && Number.isFinite(market.closeTime) ? market.closeTime : null;
+        const headline = strikeHeadline(market.title);
+        const detail =
+          headline === null
+            ? closeLabel(closeTime, now, "UTC")
+            : strikeDetail(market.title, yes, closeTime, now, "UTC");
+
+        return toImage(
+          <PredictCard title={headline ?? market.title} yes={yes} no={no} volume={volume} detail={detail} />,
+        );
       } catch {
         return fallbackResponse();
       }
