@@ -1,18 +1,16 @@
 import { attachMarketMeta, resolveMarketMeta } from "@/lib/markets";
 import { getRecentTrades, type TradeRow } from "@/lib/tape";
 import { JupiterError } from "@/lib/jupiter";
+import { getTrendingTab, type TrendingEmptyReason, type TrendingRow } from "@/lib/trending";
 
 const API = "https://api.jup.ag/prediction/v1";
 
-export interface TrendingMarket {
-  marketId: string;
-  eventTitle: string;
-  marketTitle: string;
-  imageUrl: string | null;
-  yesPriceUsd: number;
-  noPriceUsd: number;
-  volumeUsd: number;
-}
+/**
+ * BK-30: the Trending row shape now lives in `lib/trending.ts`, next to the only selection that
+ * produces it. This alias stays while `BackOrFadeApp.tsx` still imports `TrendingMarket` from
+ * here; it is one type with one definition, not a second copy.
+ */
+export type TrendingMarket = TrendingRow;
 
 export interface TraderRow {
   ownerPubkey: string;
@@ -49,68 +47,6 @@ export interface OpenPosition {
 function apiHeaders(): Record<string, string> {
   const key = process.env.JUPITER_API_KEY;
   return key ? { "x-api-key": key } : {};
-}
-
-interface RawTrendingEvent {
-  eventId?: string;
-  isActive?: boolean;
-  volumeUsd?: number;
-  metadata?: { title?: string; imageUrl?: string };
-  markets?: Array<{
-    marketId?: string;
-    status?: string;
-    closeTime?: number;
-    title?: string;
-    pricing?: {
-      buyYesPriceUsd?: number;
-      buyNoPriceUsd?: number;
-      volume?: number;
-    };
-  }>;
-}
-
-let trendingCache: { at: number; rows: TrendingMarket[] } | null = null;
-const TRENDING_TTL_MS = 30_000;
-
-export async function getTrendingMarkets(limit = 20): Promise<TrendingMarket[]> {
-  if (trendingCache && Date.now() - trendingCache.at < TRENDING_TTL_MS) {
-    return trendingCache.rows.slice(0, limit);
-  }
-  const res = await fetch(`${API}/events?filter=trending&sortBy=volume&sortDirection=desc`, {
-    headers: apiHeaders(),
-    cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!res.ok) throw new JupiterError(`Trending feed returned ${res.status}`, 502);
-  const body = (await res.json()) as { data?: RawTrendingEvent[] };
-
-  const markets: TrendingMarket[] = [];
-  for (const ev of body.data ?? []) {
-    const eventTitle = String(ev.metadata?.title ?? "").trim();
-    const imageUrl = ev.metadata?.imageUrl ?? null;
-    for (const m of ev.markets ?? []) {
-      const closeTime = Number(m.closeTime ?? NaN);
-      const pastClose = Number.isFinite(closeTime) && closeTime * 1000 <= Date.now();
-      if (!m.marketId || m.status === "closed" || m.status === "resolved" || pastClose) continue;
-      const yes = Number(m.pricing?.buyYesPriceUsd ?? NaN);
-      const no = Number(m.pricing?.buyNoPriceUsd ?? NaN);
-      if (!Number.isFinite(yes) || !Number.isFinite(no)) continue;
-      if (!(yes > 0) && !(no > 0)) continue;
-      markets.push({
-        marketId: String(m.marketId),
-        eventTitle: eventTitle || String(m.title ?? "Prediction Market"),
-        marketTitle: String(m.title ?? ""),
-        imageUrl,
-        yesPriceUsd: yes,
-        noPriceUsd: no,
-        volumeUsd: Number(m.pricing?.volume ?? ev.volumeUsd ?? 0),
-      });
-    }
-  }
-
-  markets.sort((a, b) => b.volumeUsd - a.volumeUsd);
-  trendingCache = { at: Date.now(), rows: markets };
-  return markets.slice(0, limit);
 }
 
 interface RawLeaderboardEntry {
@@ -157,18 +93,22 @@ export async function getTopTraders(limit = 20): Promise<TraderRow[]> {
 export async function getInitialFeedData(): Promise<{
   trades: TradeRow[];
   trending: TrendingMarket[];
+  trendingReason: TrendingEmptyReason | null;
   traders: TraderRow[];
 }> {
   const [tradesRes, trendingRes, tradersRes] = await Promise.allSettled([
     getRecentTrades(20),
-    getTrendingMarkets(20),
+    getTrendingTab(),
     getTopTraders(20),
   ]);
   const rawTrades = tradesRes.status === "fulfilled" ? tradesRes.value : [];
   const meta = rawTrades.length ? await resolveMarketMeta(rawTrades.map((row) => row.marketId)) : new Map();
+  const trendingTab: { rows: TrendingMarket[]; reason: TrendingEmptyReason | null } =
+    trendingRes.status === "fulfilled" ? trendingRes.value : { rows: [], reason: "upstream_unavailable" };
   return {
     trades: attachMarketMeta(rawTrades, meta),
-    trending: trendingRes.status === "fulfilled" ? trendingRes.value : [],
+    trending: trendingTab.rows,
+    trendingReason: trendingTab.reason,
     traders: tradersRes.status === "fulfilled" ? tradersRes.value : [],
   };
 }

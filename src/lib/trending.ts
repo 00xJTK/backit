@@ -14,10 +14,18 @@
  * A market is not a trade: it has a price and no wallet, size or time. `toMarketTradeRow`
  * builds the one row shape `TapeRow` renders, with the trade-only fields empty so the row
  * shows only what is true.
+ *
+ * BK-30: this file is the only Trending in the codebase. `/api/trending`, the page and the tab
+ * all read `getTrendingTab`; `feed.ts:getTrendingMarkets` is gone. Two rules come from the
+ * measurement of 2026-12-05, when the tab showed 20 rows from one 58-market nominee board:
+ * at most four markets per event, and no market priced outside 2c..98c. A 100c YES is a settled
+ * fact with a price on it, and a 0.1c YES cannot pay enough to be worth a tap; neither is an
+ * offer. Every market carries YES and NO and its close time, and an empty list carries the
+ * reason it is empty instead of a bare [].
  */
 
 import { createCachedRead } from "./feed-cache.ts";
-import { jupGet } from "./jupiter.ts";
+import { JupiterError, jupGet } from "./jupiter.ts";
 import { asCloseTime, isClosed, resolveMarketMeta } from "./markets.ts";
 import type { TradeRow } from "./tape.ts";
 
@@ -26,6 +34,12 @@ export interface TrendingMarket {
   title: string;
   /** buy-YES price in micro-USD: 211000 is 21c. */
   priceMicro: number;
+  /** buy-NO price in micro-USD. A binary market prices NO at one dollar minus YES. */
+  noPriceMicro: number;
+  /** This market's own traded volume in micro-USD, not its event's. */
+  volumeMicro: number;
+  /** Unix seconds, or null when nobody knows it. Null is not a close that has passed. */
+  closeTime: number | null;
 }
 
 export interface TrendingEvent {
@@ -37,13 +51,50 @@ export interface TrendingEvent {
   markets: TrendingMarket[];
 }
 
+/**
+ * One flat row, the shape the Trending tab renders and the shape `/api/trending` returns.
+ * `yesPriceUsd` and `volumeUsd` keep the names the tab already reads; the unit is micro-USD,
+ * as it is everywhere else in this lib. Named for the API, not for the unit.
+ */
+export interface TrendingRow {
+  marketId: string;
+  eventId: string;
+  eventTitle: string;
+  marketTitle: string;
+  imageUrl: string | null;
+  yesPriceUsd: number;
+  noPriceUsd: number;
+  volumeUsd: number;
+  closeTime: number | null;
+}
+
+/**
+ * Why Trending is empty. Three causes look identical as `[]` and need three sentences: the
+ * gateway refused us, upstream had nothing, or upstream had things we will not show.
+ */
+export type TrendingEmptyReason = "upstream_rate_limited" | "upstream_unavailable" | "upstream_empty" | "all_filtered";
+
+/** User-facing copy. Plain English, no jargon, no em dashes. */
+export const TRENDING_EMPTY_COPY: Record<TrendingEmptyReason, string> = {
+  upstream_rate_limited: "Jupiter is limiting our requests right now. Trending will be back in a minute.",
+  upstream_unavailable: "Jupiter did not answer. Trending will be back in a minute.",
+  upstream_empty: "Jupiter has no open events right now.",
+  all_filtered: "Every market on the board is priced outside 2c to 98c right now, so there is nothing to back.",
+};
+
+export interface TrendingTab {
+  events: TrendingEvent[];
+  rows: TrendingRow[];
+  reason: TrendingEmptyReason | null;
+}
+
 export interface TrendingRawMarket {
   marketId?: unknown;
   title?: unknown;
   status?: unknown;
   /** Unix seconds. Inline on every market the `/events` read returns. */
   closeTime?: unknown;
-  pricing?: { buyYesPriceUsd?: unknown; volume?: unknown } | null;
+  pricing?: { buyYesPriceUsd?: unknown; buyNoPriceUsd?: unknown; volume?: unknown } | null;
 }
 
 export interface TrendingRawEvent {
@@ -63,6 +114,17 @@ export const TRENDING_MARKETS_CAP = 40;
  */
 export const TRENDING_MARKETS_PER_EVENT = Math.floor(TRENDING_MARKETS_CAP / TRENDING_EVENTS_CAP);
 
+/**
+ * BK-30, the range a market must be inside to be offered. Upstream prices are micro-USD, so
+ * these are 2c and 98c. Both ends are inclusive: 2c and 98c are still offers, 1c and 99c are
+ * the settled-fact prices the ticket was filed about.
+ */
+export const TRENDING_MIN_PRICE_MICRO = 20_000;
+export const TRENDING_MAX_PRICE_MICRO = 980_000;
+
+/** One dollar in micro-USD. A binary market's two sides sum to it. */
+const MICRO_DOLLAR = 1_000_000;
+
 function marketVolume(raw: TrendingRawMarket): number {
   const value = Number(raw.pricing?.volume);
   return Number.isFinite(value) ? value : 0;
@@ -74,6 +136,26 @@ function marketIdOf(raw: TrendingRawMarket): string {
 
 function priceMicroOf(raw: TrendingRawMarket): number {
   return Number(raw.pricing?.buyYesPriceUsd);
+}
+
+/** True only for a price inside 2c..98c. NaN, 0, 1c and 100c are all outside it. */
+function isOfferPriceMicro(priceMicro: number): boolean {
+  return (
+    Number.isFinite(priceMicro) &&
+    priceMicro >= TRENDING_MIN_PRICE_MICRO &&
+    priceMicro <= TRENDING_MAX_PRICE_MICRO
+  );
+}
+
+/**
+ * The NO side. Upstream sends `buyNoPriceUsd` on every live market; when a payload omits it,
+ * the binary complement of YES is used rather than a blank, because a row is required to show
+ * both sides. Never invents a price outside the pair.
+ */
+function noPriceMicroOf(raw: TrendingRawMarket, yesPriceMicro: number): number {
+  const noPriceMicro = Number(raw.pricing?.buyNoPriceUsd);
+  if (Number.isFinite(noPriceMicro) && noPriceMicro > 0 && noPriceMicro < MICRO_DOLLAR) return noPriceMicro;
+  return MICRO_DOLLAR - yesPriceMicro;
 }
 
 /**
@@ -92,12 +174,20 @@ function toMarket(
   const marketId = marketIdOf(raw);
   const title = typeof raw.title === "string" ? raw.title.trim() : "";
   const priceMicro = priceMicroOf(raw);
-  // Only markets that can actually be backed: open, priced, named, and not already finished.
+  // Only markets that can actually be backed: open, named, priced as an offer, and not finished.
   if (!marketId || !title) return null;
   if (raw.status !== undefined && raw.status !== "open") return null;
-  if (!Number.isFinite(priceMicro) || priceMicro <= 0) return null;
-  if (isClosed(closeTimeOf(raw, resolved), nowMs)) return null;
-  return { marketId, title, priceMicro };
+  if (!isOfferPriceMicro(priceMicro)) return null;
+  const closeTime = closeTimeOf(raw, resolved);
+  if (isClosed(closeTime, nowMs)) return null;
+  return {
+    marketId,
+    title,
+    priceMicro,
+    noPriceMicro: noPriceMicroOf(raw, priceMicro),
+    volumeMicro: marketVolume(raw),
+    closeTime,
+  };
 }
 
 /** Ids of markets that could become rows but whose close time the payload did not carry. */
@@ -107,8 +197,7 @@ export function unresolvedCloseTimeIds(rawEvents: readonly TrendingRawEvent[]): 
     for (const market of event.markets ?? []) {
       const marketId = marketIdOf(market);
       if (!marketId || asCloseTime(market.closeTime) !== null) continue;
-      const priceMicro = priceMicroOf(market);
-      if (!Number.isFinite(priceMicro) || priceMicro <= 0) continue;
+      if (!isOfferPriceMicro(priceMicroOf(market))) continue;
       ids.add(marketId);
     }
   }
@@ -149,7 +238,7 @@ export function buildTrendingEvents(
   let budget = TRENDING_MARKETS_CAP;
   for (const { event, rawMarkets } of events) {
     if (capped.length >= TRENDING_EVENTS_CAP || budget <= 0) break;
-    const markets = rawMarkets
+    const markets = [...rawMarkets]
       .sort((left, right) => marketVolume(right) - marketVolume(left))
       .map((market) => toMarket(market, resolvedCloseTimes, nowMs))
       .filter((market): market is TrendingMarket => market !== null)
@@ -161,7 +250,53 @@ export function buildTrendingEvents(
   return capped;
 }
 
-const readTrending = createCachedRead(async () => {
+/** The tab's flat shape, derived from the selected events so both views are one selection. */
+export function toTrendingRows(events: readonly TrendingEvent[]): TrendingRow[] {
+  return events.flatMap((event) =>
+    event.markets.map((market) => ({
+      marketId: market.marketId,
+      eventId: event.eventId,
+      eventTitle: event.title,
+      marketTitle: market.title,
+      imageUrl: event.imageUrl,
+      yesPriceUsd: market.priceMicro,
+      noPriceUsd: market.noPriceMicro,
+      volumeUsd: market.volumeMicro,
+      closeTime: market.closeTime,
+    })),
+  );
+}
+
+/**
+ * Pure: raw payload to everything the tab needs, including the sentence for an empty list.
+ * `upstream_empty` is upstream having nothing; `all_filtered` is upstream having markets and
+ * every one of them failing a rule above, which is a different thing to say to a reader.
+ */
+export function buildTrendingTab(
+  rawEvents: readonly TrendingRawEvent[],
+  resolvedCloseTimes: ReadonlyMap<string, number | null> = new Map(),
+  nowMs: number = Date.now(),
+): TrendingTab {
+  const events = buildTrendingEvents(rawEvents, resolvedCloseTimes, nowMs);
+  const rows = toTrendingRows(events);
+  if (rows.length > 0) return { events, rows, reason: null };
+  const rawMarkets = rawEvents.reduce((total, event) => total + (event.markets?.length ?? 0), 0);
+  return { events, rows, reason: rawMarkets === 0 ? "upstream_empty" : "all_filtered" };
+}
+
+/**
+ * A failed read, as a reason. The HTTP wrapper maps every upstream refusal to 502 except 404,
+ * so a 429 is only visible in the message it carries; both spellings are checked rather than
+ * calling every failure a rate limit.
+ */
+export function trendingFailureReason(error: unknown): TrendingEmptyReason {
+  if (error instanceof JupiterError && (error.status === 429 || /429|rate.?limit/i.test(error.message))) {
+    return "upstream_rate_limited";
+  }
+  return "upstream_unavailable";
+}
+
+const readTrending = createCachedRead<TrendingTab>(async () => {
   const body = await jupGet<{ data?: TrendingRawEvent[] }>(
     "/prediction/v1/events?includeMarkets=true&filter=trending&sortBy=volume&sortDirection=desc&limit=10",
   );
@@ -176,11 +311,24 @@ const readTrending = createCachedRead(async () => {
     resolvedCloseTimes = new Map([...meta].map(([marketId, entry]) => [marketId, entry.closeTime]));
   }
 
-  return buildTrendingEvents(rawEvents, resolvedCloseTimes, nowMs);
+  return buildTrendingTab(rawEvents, resolvedCloseTimes, nowMs);
 });
 
+/**
+ * The one Trending read. A dead upstream is an empty list with a reason, not a thrown error,
+ * because the tab has a sentence to show for it; the page must still render.
+ */
+export async function getTrendingTab(): Promise<TrendingTab> {
+  try {
+    return await readTrending();
+  } catch (error) {
+    return { events: [], rows: [], reason: trendingFailureReason(error) };
+  }
+}
+
+/** The grouped view alone, for a caller that only wants the events. Throws on upstream failure. */
 export async function getTrendingEvents(): Promise<TrendingEvent[]> {
-  return readTrending();
+  return (await readTrending()).events;
 }
 
 /**
