@@ -15,6 +15,7 @@ import {
 } from "@/components/ZineTapeRow";
 import { WalletPopover } from "@/components/WalletPopover";
 import { ExternalLinkIcon, ShareIcon, SortIcon, WalletIcon } from "@/components/ZineIcons";
+import { liveTrades, mergeTrades } from "@/lib/buffer";
 import type { OpenPosition, TraderRow, TrendingMarket, UserBetRecord } from "@/lib/feed";
 import { strikeLabel } from "@/lib/labels";
 import { formatCents, formatUsd, microToCents, shortWallet, type TradeRow } from "@/lib/tape";
@@ -33,7 +34,6 @@ interface BackOrFadeAppProps {
 }
 
 const POLL_MS = 10_000;
-const BUFFER_CAP = 60;
 const HISTORY_PREFIX = "backorfade_receipts_v1:";
 const DISPLAY_NAME_KEY = "backorfade_display_name_v1";
 
@@ -76,7 +76,7 @@ export function BackOrFadeApp({
   const [sizeFilter, setSizeFilter] = useState<SizeFilter>("all");
   const [stakeInput, setStakeInput] = useState<string>("5");
 
-  const [trades, setTrades] = useState<TradeRow[]>(initialTrades);
+  const [trades, setTrades] = useState<TradeRow[]>(() => liveTrades(initialTrades));
   const [newIds, setNewIds] = useState<Set<string>>(() => new Set());
   const [trending] = useState<TrendingMarket[]>(initialTrending);
   const [traders] = useState<TraderRow[]>(initialTraders);
@@ -133,7 +133,9 @@ export function BackOrFadeApp({
           const fresh = incoming.filter((r) => !seen.has(r.id));
           if (fresh.length === 0) return prev;
           setNewIds(new Set(fresh.map((r) => r.id)));
-          return [...fresh, ...prev].slice(0, BUFFER_CAP);
+          // BK-28: the merge drops closed markets, so a market that closes while the tab is
+          // open leaves the Live tab on the next poll instead of ageing beside its own close.
+          return mergeTrades(prev, incoming);
         });
       } catch {
         // Keep current buffer on transient network hiccup
