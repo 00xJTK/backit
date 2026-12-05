@@ -17,7 +17,7 @@ import { WalletPopover } from "@/components/WalletPopover";
 import { ExternalLinkIcon, ShareIcon, SortIcon, WalletIcon } from "@/components/ZineIcons";
 import { liveTrades, mergeTrades } from "@/lib/buffer";
 import type { OpenPosition, TraderRow, TrendingMarket, UserBetRecord } from "@/lib/feed";
-import { strikeLabel } from "@/lib/labels";
+import { closeLabel, strikeLabel } from "@/lib/labels";
 import { formatCents, formatUsd, microToCents, shortWallet, type TradeRow } from "@/lib/tape";
 import { MAX_USD, MIN_USD, USDC_MINT } from "@/lib/units";
 
@@ -28,6 +28,8 @@ type SizeFilter = "all" | "25plus";
 interface BackOrFadeAppProps {
   initialTrades: TradeRow[];
   initialTrending: TrendingMarket[];
+  /** BK-30: why Trending is empty, named by the server (429, empty, all filtered). */
+  trendingNote: string | null;
   initialTraders: TraderRow[];
   /** Server epoch milliseconds: the first render of every time label is computed from this. */
   initialNow: number;
@@ -61,6 +63,7 @@ function readStoredDisplayName(): string {
 export function BackOrFadeApp({
   initialTrades,
   initialTrending,
+  trendingNote,
   initialTraders,
   initialNow,
 }: BackOrFadeAppProps) {
@@ -472,7 +475,10 @@ export function BackOrFadeApp({
               {trending.length === 0 ? (
                 <div className="zine-card rounded-xl p-6 text-center space-y-2">
                   <InkCharacter variant="mug" className="w-16 h-14 mx-auto" />
-                  <p className="font-bold text-sm">No trending markets returned right now.</p>
+                  <p className="font-bold text-sm">Nothing to show on Trending right now.</p>
+                  <p className="text-xs font-mono text-ink-muted">
+                    {trendingNote ?? "The board came back empty. Try again in a minute."}
+                  </p>
                 </div>
               ) : (
                 trending.map((m) => {
@@ -498,6 +504,7 @@ export function BackOrFadeApp({
                           </span>
                           <span className="font-mono text-ink-muted">
                             YES {formatCents(m.yesPriceUsd)} · NO {formatCents(m.noPriceUsd)}
+                            {closeLabel(m.closeTime, nowMs) ? ` · ${closeLabel(m.closeTime, nowMs)}` : ""}
                           </span>
                         </div>
                         <h3 className="mt-2 font-bold text-[15px] leading-snug text-ink">
@@ -505,7 +512,7 @@ export function BackOrFadeApp({
                         </h3>
                         {m.marketTitle && m.marketTitle !== m.eventTitle && (
                           <p className="mt-0.5 text-xs text-ink-muted">
-                            {strikeLabel(m.marketTitle, microToCents(m.yesPriceUsd), null, nowMs) ?? m.marketTitle}
+                            {strikeLabel(m.marketTitle, microToCents(m.yesPriceUsd), m.closeTime, nowMs) ?? m.marketTitle}
                           </p>
                         )}
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">

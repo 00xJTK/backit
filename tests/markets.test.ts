@@ -192,5 +192,14 @@ test("BK-24: /api/tape rows gain closeTime and closed, and nothing else changes"
   const { closeTime, closed, ...rest } = row;
   assert.equal(closeTime, SIXERS_CLOSE);
   assert.equal(closed, true);
-  assert.deepEqual(rest, rows[0], "the original row shape is untouched");
+  // BK-29 widened the row on purpose so a stranger can read the bet: detail travels with the trade.
+  // Guard kept strict: these seven keys and no others may be added, and they are empty when upstream
+  // has no market detail for the id.
+  const { sportsLine, sportsMarketType, rulesPrimary, rulesSecondary, openTime, marketVolumeUsd, outcomes, ...original } = rest;
+  assert.deepEqual(original, rows[0], "the original row shape is untouched, and nothing else was added");
+  assert.deepEqual(
+    [sportsLine, sportsMarketType, rulesPrimary, rulesSecondary, openTime, marketVolumeUsd, outcomes],
+    [null, null, null, null, null, null, null],
+    "the BK-29 detail fields exist and stay null when upstream has no detail",
+  );
 });

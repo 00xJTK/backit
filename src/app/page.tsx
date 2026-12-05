@@ -4,17 +4,19 @@ import { BackOrFadeApp } from "@/components/BackOrFadeApp";
 import { InkCharacter } from "@/components/InkCharacter";
 import { requestNow } from "@/lib/clock";
 import { getInitialFeedData } from "@/lib/feed";
+import { TRENDING_EMPTY_COPY } from "@/lib/trending";
 
 async function HomeFeedLoader() {
   // `cacheComponents` forbids reading the clock during a prerender; marking the request as
   // dynamic first is what makes `now` a real server time instead of a build-time constant.
   await connection();
   const now = requestNow();
-  const { trades, trending, traders } = await getInitialFeedData();
+  const { trades, trending, trendingReason, traders } = await getInitialFeedData();
   return (
     <BackOrFadeApp
       initialTrades={trades}
       initialTrending={trending}
+      trendingNote={trendingReason ? TRENDING_EMPTY_COPY[trendingReason] : null}
       initialTraders={traders}
       initialNow={now}
     />
