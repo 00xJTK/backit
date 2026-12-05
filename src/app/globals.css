@@ -416,6 +416,38 @@ body {
   animation: ambientFloat 3.4s ease-in-out infinite;
 }
 
+@keyframes arrowRise {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(3px, -5px);
+  }
+}
+
+@keyframes sparkTwinkle {
+  0%,
+  100% {
+    transform: scale(0.85) rotate(0deg);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.2) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+.arrow-rise {
+  animation: arrowRise 1.6s ease-in-out infinite;
+}
+
+.spark-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkTwinkle 1.9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

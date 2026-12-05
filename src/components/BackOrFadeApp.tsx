@@ -254,21 +254,23 @@ export function BackOrFadeApp({
     <div className="min-h-screen py-3 sm:py-6 px-2.5 sm:px-4 relative overflow-x-hidden">
       {/* Ambient + scroll-reactive editorial characters in desktop margins */}
       <div
-        className="pointer-events-none hidden xl:block fixed left-6 bottom-8 opacity-80 transition-transform duration-150 ease-out"
+        className="pointer-events-none hidden xl:block fixed left-3 bottom-4 opacity-95 transition-transform duration-150 ease-out"
         style={{
-          transform: `translateY(${-scrollOffset}px) rotate(${(-3 + scrollOffset * 0.08).toFixed(2)}deg)`,
-        }}
-      >
-        <InkCharacter variant="bg-doodle" className="w-44 h-44" />
-      </div>
-      <div
-        className="pointer-events-none hidden xl:block fixed right-6 top-20 opacity-80 transition-transform duration-150 ease-out"
-        style={{
-          transform: `translateY(${scrollOffset}px) rotate(${(3 - scrollOffset * 0.08).toFixed(2)}deg)`,
+          transform: `translateY(${-scrollOffset}px) rotate(${(-2 + scrollOffset * 0.08).toFixed(2)}deg)`,
         }}
       >
         <div className="ambient-float">
-          <InkCharacter variant="cheer" className="w-40 h-40" />
+          <InkCharacter variant="bg-doodle" className="w-64 h-64" />
+        </div>
+      </div>
+      <div
+        className="pointer-events-none hidden xl:block fixed right-3 top-14 opacity-95 transition-transform duration-150 ease-out"
+        style={{
+          transform: `translateY(${scrollOffset}px) rotate(${(2 - scrollOffset * 0.08).toFixed(2)}deg)`,
+        }}
+      >
+        <div className="ambient-float">
+          <InkCharacter variant="cheer" className="w-64 h-64" />
         </div>
       </div>
 
@@ -408,8 +410,8 @@ export function BackOrFadeApp({
           {activeTab === "live" && (
             <>
               <div className="flex items-center justify-between gap-2 text-xs font-mono text-ink-muted px-0.5">
-                <div className="flex items-center gap-2">
-                  <InkCharacter variant="coin-hug" className="w-12 h-9 shrink-0" />
+                <div className="flex items-center gap-2.5">
+                  <InkCharacter variant="coin-hug" className="w-16 h-16 shrink-0" />
                   <span>
                     Last <strong className="text-ink">{visibleTrades.length}</strong> backs seen since
                     you opened this

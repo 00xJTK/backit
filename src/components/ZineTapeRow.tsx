@@ -178,7 +178,7 @@ export function TapeRow({
             <div className="flex items-center gap-2.5">
               <InkCharacter
                 variant={reaction === "back" ? "cheer" : "fade"}
-                className="w-12 h-10 shrink-0"
+                className="w-20 h-20 shrink-0"
               />
               <span
                 className={`animate-stamp-slam inline-block px-2.5 py-0.5 text-xs font-mono font-extrabold border-2 border-ink rounded shadow-[2px_2px_0_#18181B] ${
