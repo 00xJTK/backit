@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { InkCharacter } from "@/components/InkCharacter";
-import { getMarket, JupiterError } from "@/lib/jupiter";
+import { getMarket, jupGet, JupiterError } from "@/lib/jupiter";
 import { priceCents } from "@/lib/units";
 import { PredictTradeClient } from "@/components/PredictTradeClient";
 
@@ -48,7 +49,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 type LoadedMarket =
-  | { ok: true; marketId: string; title: string; yesCents: number; noCents: number; volumeLabel: string | null }
+  | { ok: true; marketId: string; title: string; eventTitle: string | null; yesCents: number; noCents: number; volumeLabel: string | null }
   | { ok: false; title: string; message: string };
 
 async function loadMarket(id: string): Promise<LoadedMarket> {
@@ -62,10 +63,19 @@ async function loadMarket(id: string): Promise<LoadedMarket> {
       };
     }
 
+    let eventTitle: string | null = null;
+    try {
+      const event = await jupGet<{ metadata?: { title?: string } }>(`/prediction/v1/events/${market.eventId}`);
+      eventTitle = typeof event.metadata?.title === "string" ? event.metadata.title : null;
+    } catch {
+      eventTitle = null; // a missing event title must never break the page
+    }
+
     return {
       ok: true,
       marketId: market.marketId,
       title: market.title,
+      eventTitle,
       yesCents: priceCents(market.pricing.buyYesPriceUsd),
       noCents: priceCents(market.pricing.buyNoPriceUsd),
       volumeLabel: Number.isFinite(market.pricing.volume) ? compactUsd(market.pricing.volume) : null,
@@ -87,6 +97,7 @@ async function PredictMarketContent({ id }: { id: string }) {
     <PredictTradeClient
       marketId={result.marketId}
       title={result.title}
+      eventTitle={result.eventTitle}
       yesCents={result.yesCents}
       noCents={result.noCents}
       volumeLabel={result.volumeLabel}
@@ -132,11 +143,18 @@ function MarketSkeleton() {
   );
 }
 
-export default async function PredictFallbackPage({ params }: { params: Promise<{ id: string }> }) {
+async function PredictMarketRoute({ params }: { params: Promise<{ id: string }> }) {
+  // `cacheComponents: true` forbids touching params outside a Suspense boundary; awaiting
+  // the request first is what tells Next this route is dynamic on purpose.
+  await connection();
   const { id } = await params;
+  return <PredictMarketContent id={id} />;
+}
+
+export default function PredictFallbackPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <Suspense fallback={<MarketSkeleton />}>
-      <PredictMarketContent id={id} />
+      <PredictMarketRoute params={params} />
     </Suspense>
   );
 }

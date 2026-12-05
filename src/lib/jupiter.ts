@@ -58,6 +58,8 @@ export interface Market {
   closeTime: number;
   pricing: Pricing;
   outcomes: string[];
+  /** Present on every live market; the /b/ page uses it to fetch the event title. */
+  eventId?: string;
   marketOptions?: unknown;
 }
 

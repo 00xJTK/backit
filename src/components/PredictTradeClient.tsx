@@ -13,6 +13,7 @@ import { MAX_USD, MIN_USD } from "@/lib/units";
 export interface PredictTradeProps {
   marketId: string;
   title: string;
+  eventTitle?: string | null;
   yesCents: number;
   noCents: number;
   volumeLabel: string | null;
@@ -32,7 +33,7 @@ const getServerMounted = () => false;
 const getClientHref = () => window.location.href;
 const getServerHref = () => "";
 
-export function PredictTradeClient({ marketId, title, yesCents, noCents, volumeLabel }: PredictTradeProps) {
+export function PredictTradeClient({ marketId, title, eventTitle, yesCents, noCents, volumeLabel }: PredictTradeProps) {
   const { publicKey, connected, wallets, disconnect } = useWallet();
 
   const mounted = useSyncExternalStore(noopSubscribe, getClientMounted, getServerMounted);
@@ -57,7 +58,7 @@ export function PredictTradeClient({ marketId, title, yesCents, noCents, volumeL
       stake: Math.round(amount),
       intent: {
         marketId,
-        eventTitle: title,
+        eventTitle: eventTitle ?? title,
         marketTitle: title,
         stance: side === "yes" ? "back" : "fade",
         side,
@@ -103,6 +104,9 @@ export function PredictTradeClient({ marketId, title, yesCents, noCents, volumeL
             ) : null}
           </div>
 
+          {eventTitle ? (
+            <p className="mb-1 text-sm font-mono font-bold uppercase tracking-wide text-ink-muted">{eventTitle}</p>
+          ) : null}
           <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold leading-snug text-ink">
             {title}
           </h1>
@@ -117,8 +121,13 @@ export function PredictTradeClient({ marketId, title, yesCents, noCents, volumeL
             <div className="zine-card rounded-xl bg-coral-wash px-4 py-3">
               <div className="text-xs font-mono font-bold tracking-widest text-ink">NO</div>
               <div className="mt-1 text-3xl sm:text-4xl font-mono font-extrabold text-coral tabular-nums">
-                {noCents}c
+                {noCents > 0 ? `${noCents}c` : "\u2014"}
               </div>
+              {noCents <= 0 ? (
+                <div className="mt-1 text-[10px] font-mono font-bold uppercase tracking-wide text-ink-muted">
+                  no NO quote right now
+                </div>
+              ) : null}
             </div>
           </div>
 
