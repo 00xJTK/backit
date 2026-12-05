@@ -2,7 +2,7 @@
 id: BK-09
 title: "The fallback page that signs outside X"
 requirements: [R-FR-3, R-SEC-2]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.6d
 blocked_by: []
@@ -30,3 +30,13 @@ in-app browser, with no wallet installed, it says so plainly and links back.
 ## Unblocked 2026-12-04
 
 The page can be built and verified without a signature: it reads a market and renders it. The purchase path on the page is proven when BK-03 lands, and that is the only acceptance item that waits.
+
+
+## Delivered 2026-12-05
+
+Shipped by the Paper Zine commit `e499964` and repaired here: the page now builds under `cacheComponents` (params awaited inside
+Suspense via `connection()`), leads with the event title fetched from `/prediction/v1/events/<eventId>` — **76ers vs. Hawks**
+above **76ers** — and shows `—` with "no NO quote right now" instead of a false `0c` when one side has no quote.
+
+Verified on the built server: `/b/predict/POLY-7411302-0` 200 with both prices and both controls, a nonexistent id returns the
+designed 404, `/api/og/predict/<id>` 200 `image/png`, and `JUPITER_API_KEY` appears zero times in `.next/static`.

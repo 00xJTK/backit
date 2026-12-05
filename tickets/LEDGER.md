@@ -3,9 +3,9 @@
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
 **Tickets:** 26  
-**OPEN:** 7  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 11  **CUT:** 3  
+**OPEN:** 6  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 12  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `da09e7f`  
+**Code base:** `3c413f6`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -18,7 +18,7 @@
 | BK-06 | DONE | 0.5d | G3 | R-FR-1, R-QUAL-1 | Perps surface: a real price, and a link that actually trades | — |
 | BK-07 | CUT | 0.4d | G3 | R-FR-1 | Perps execution: closed, because Jupiter publishes no order API | — |
 | BK-08 | PARKED | 1d | G4 | R-FR-4, R-FR-3 | Studio: market to shareable link in under a minute | — |
-| BK-09 | OPEN | 0.6d | G4 | R-FR-3, R-SEC-2 | The fallback page that signs outside X | — |
+| BK-09 | DONE | 0.6d | G4 | R-FR-3, R-SEC-2 | The fallback page that signs outside X | — |
 | BK-10 | PARKED | 0.5d | G4 | R-FR-1, R-FR-3 | Positions and one-click claim | BK-03 |
 | BK-11 | PARKED | 0.3d | G4 | R-QUAL-3, R-FR-4 | A static strip of real trades, no database | BK-03 |
 | BK-12 | OPEN | 0.6d | G5 | R-DIST-1, R-QUAL-3 | Submission pack, by 16:00 ET Tuesday | BK-04 |
