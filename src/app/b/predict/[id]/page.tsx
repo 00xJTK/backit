@@ -4,9 +4,25 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { InkCharacter } from "@/components/InkCharacter";
 import { getMarket, jupGet, JupiterError } from "@/lib/jupiter";
+import { attachMarketMeta, isClosed, resolveMarketMeta } from "@/lib/markets";
+import { getRecentTrades, type TradeRow } from "@/lib/tape";
 import { requestNow } from "@/lib/clock";
 import { priceCents } from "@/lib/units";
 import { PredictTradeClient } from "@/components/PredictTradeClient";
+
+/** The market page's own view of a market: `getMarket` already returns these fields. */
+interface MarketWithRules {
+  sportsLine?: unknown;
+  sportsMarketType?: unknown;
+  rulesPrimary?: unknown;
+  rulesSecondary?: unknown;
+  openTime?: unknown;
+  outcomes?: unknown;
+}
+
+function textOf(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value : null;
+}
 
 function compactUsd(value: number): string {
   if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1)}M`;
@@ -22,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     const market = await getMarket(id);
     const yes = priceCents(market.pricing.buyYesPriceUsd);
     const no = priceCents(market.pricing.buyNoPriceUsd);
-    const title = `${market.title} — Back or Fade`;
+    const title = `${market.title} · Back or Fade`;
     const description = `YES ${yes}c · NO ${no}c. Watch live Solana prediction bets. Back them or fade them in one tap.`;
     return {
       title,
@@ -41,12 +57,36 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     };
   } catch {
     return {
-      title: "Prediction Market — Back or Fade",
+      title: "Prediction Market · Back or Fade",
       description: "Watch live Solana prediction bets. Back them or fade them in one tap.",
       openGraph: { images: [{ url: ogImage, width: 1200, height: 630 }] },
       twitter: { card: "summary_large_image", images: [ogImage] },
     };
   }
+}
+
+/** A fill as this page shows it: the tape row plus the facts that make it history. */
+type HistoryFill = TradeRow & { closeTime?: number | null; closed?: boolean };
+
+/**
+ * BK-28: the trade feed is a global 20-row window, so a market's fills roll out of it within
+ * minutes. On this page they are the history, so once this process has seen a fill for a
+ * market it keeps it (bounded), and a closed market does not lose its own fills to newer
+ * trades elsewhere. This is process memory only: a restart starts empty, and the page says
+ * so honestly when it has nothing.
+ */
+const HISTORY_PER_MARKET = 10;
+const fillHistory = new Map<string, HistoryFill[]>();
+
+function rememberFills(marketId: string, fills: readonly HistoryFill[]): HistoryFill[] {
+  const byId = new Map<string, HistoryFill>();
+  for (const fill of fillHistory.get(marketId) ?? []) byId.set(fill.id, fill);
+  for (const fill of fills) byId.set(fill.id, fill);
+  const kept = [...byId.values()]
+    .sort((left, right) => Date.parse(right.timestamp) - Date.parse(left.timestamp))
+    .slice(0, HISTORY_PER_MARKET);
+  if (kept.length > 0) fillHistory.set(marketId, kept);
+  return kept;
 }
 
 type LoadedMarket =
@@ -59,19 +99,20 @@ type LoadedMarket =
       noCents: number;
       volumeLabel: string | null;
       closeTime: number | null;
+      /** True when the clock says closed, or upstream says it is not open. */
+      closed: boolean;
+      status: string;
+      rulesPrimary: string | null;
+      rulesSecondary: string | null;
+      /** Fills for this market from the feed, closed or not: on this page they are history. */
+      history: HistoryFill[];
     }
   | { ok: false; title: string; message: string };
 
 async function loadMarket(id: string): Promise<LoadedMarket> {
   try {
     const market = await getMarket(id);
-    if (market.status !== "open") {
-      return {
-        ok: false,
-        title: "Market closed",
-        message: `This market (${market.marketId}) is currently ${market.status}.`,
-      };
-    }
+    const extra = market as typeof market & MarketWithRules;
 
     let eventTitle: string | null = null;
     try {
@@ -80,6 +121,21 @@ async function loadMarket(id: string): Promise<LoadedMarket> {
     } catch {
       eventTitle = null; // a missing event title must never break the page
     }
+
+    // BK-28: the fills are read unfiltered here. This page is where a closed market's trades
+    // remain visible, with their real times, while the live tape drops them.
+    let history: HistoryFill[] = [];
+    try {
+      const feed = await getRecentTrades(20);
+      const mine = feed.filter((row) => row.marketId === market.marketId);
+      const meta = await resolveMarketMeta(mine.map((row) => row.marketId));
+      history = rememberFills(market.marketId, attachMarketMeta(mine, meta));
+    } catch {
+      history = [];
+    }
+
+    const closeTime =
+      typeof market.closeTime === "number" && Number.isFinite(market.closeTime) ? market.closeTime : null;
 
     return {
       ok: true,
@@ -90,7 +146,13 @@ async function loadMarket(id: string): Promise<LoadedMarket> {
       noCents: priceCents(market.pricing.buyNoPriceUsd),
       volumeLabel: Number.isFinite(market.pricing.volume) ? compactUsd(market.pricing.volume) : null,
       // BK-24's contract: unix seconds, or null when Jupiter does not publish one. Never guessed.
-      closeTime: typeof market.closeTime === "number" && Number.isFinite(market.closeTime) ? market.closeTime : null,
+      closeTime,
+      // The clock is the truth; upstream `status` can lag, so "not open" is also closed.
+      closed: market.status !== "open" || isClosed(closeTime),
+      status: market.status,
+      rulesPrimary: textOf(extra.rulesPrimary),
+      rulesSecondary: textOf(extra.rulesSecondary),
+      history,
     };
   } catch (error) {
     const message =
@@ -114,6 +176,11 @@ async function PredictMarketContent({ id, now }: { id: string; now: number }) {
       noCents={result.noCents}
       volumeLabel={result.volumeLabel}
       closeTime={result.closeTime}
+      closed={result.closed}
+      rulesPrimary={result.rulesPrimary}
+      rulesSecondary={result.rulesSecondary}
+      sourceUrl={`https://jup.ag/prediction/${encodeURIComponent(result.marketId)}`}
+      history={result.history}
       now={now}
     />
   );

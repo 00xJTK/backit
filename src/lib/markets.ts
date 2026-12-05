@@ -28,10 +28,33 @@ export interface MarketMeta {
   closed: boolean;
   /** Event title from the bulk page; null when the market was resolved on its own. */
   eventTitle: string | null;
+  /** BK-29: verbatim upstream detail, null when the market does not carry it. */
+  sportsLine: string | null;
+  sportsMarketType: string | null;
+  rulesPrimary: string | null;
+  rulesSecondary: string | null;
+  openTime: number | null;
+  /**
+   * `pricing.volume`, in USD. Measured: the event-level `volumeUsd` is this sum times 1e6,
+   * so the market field is already dollars, not micro-USD.
+   */
+  volumeUsd: number | null;
+  outcomes: string[] | null;
 }
+
+const NO_DETAIL: MarketDetail = Object.freeze({
+  sportsLine: null,
+  sportsMarketType: null,
+  rulesPrimary: null,
+  rulesSecondary: null,
+  openTime: null,
+  volumeUsd: null,
+  outcomes: null,
+});
 
 /** Shared, frozen: the honest answer for a market nobody could resolve. */
 export const UNRESOLVED_MARKET: MarketMeta = Object.freeze({
+  ...NO_DETAIL,
   closeTime: null,
   closed: false,
   eventTitle: null,
@@ -77,7 +100,79 @@ export function isClosed(closeTime: number | null, nowMs: number = Date.now()): 
   return closeTime !== null && closeTime * 1000 < nowMs;
 }
 
-interface RawBulkMarket {
+/** BK-29: the market detail a row prints, all of it verbatim upstream text or numbers. */
+export interface MarketDetail {
+  sportsLine: string | null;
+  sportsMarketType: string | null;
+  rulesPrimary: string | null;
+  rulesSecondary: string | null;
+  openTime: number | null;
+  /**
+   * `pricing.volume`, in USD. Measured: the event-level `volumeUsd` is this sum times 1e6,
+   * so the market field is already dollars, not micro-USD.
+   */
+  volumeUsd: number | null;
+  outcomes: string[] | null;
+}
+
+function asText(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+/** A sports line can arrive as a string ("-1.5") or a number (-1.5); both print verbatim. */
+function asLine(value: unknown): string | null {
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return asText(value);
+}
+
+function asVolumeUsd(value: unknown): number | null {
+  const numeric = typeof value === "number" ? value : Number.NaN;
+  return Number.isFinite(numeric) && numeric >= 0 ? numeric : null;
+}
+
+function asOutcomes(value: unknown): string[] | null {
+  if (!Array.isArray(value)) return null;
+  const outcomes = value.filter((entry): entry is string => typeof entry === "string");
+  return outcomes.length > 0 ? outcomes : null;
+}
+
+interface RawDetailShape {
+  sportsLine?: unknown;
+  sportsMarketType?: unknown;
+  rulesPrimary?: unknown;
+  rulesSecondary?: unknown;
+  openTime?: unknown;
+  outcomes?: unknown;
+  pricing?: { volume?: unknown } | null;
+}
+
+/** Read the fields a row needs, and only those: a missing value stays null rather than guessed. */
+function detailOf(raw: RawDetailShape): MarketDetail {
+  return {
+    sportsLine: asLine(raw.sportsLine),
+    sportsMarketType: asText(raw.sportsMarketType),
+    rulesPrimary: asText(raw.rulesPrimary),
+    rulesSecondary: asText(raw.rulesSecondary),
+    openTime: asCloseTime(raw.openTime),
+    volumeUsd: asVolumeUsd(raw.pricing?.volume),
+    outcomes: asOutcomes(raw.outcomes),
+  };
+}
+
+/** The same shape, copied field by field from an already-normalised market. */
+function pickDetail(facts: MarketDetail): MarketDetail {
+  return {
+    sportsLine: facts.sportsLine,
+    sportsMarketType: facts.sportsMarketType,
+    rulesPrimary: facts.rulesPrimary,
+    rulesSecondary: facts.rulesSecondary,
+    openTime: facts.openTime,
+    volumeUsd: facts.volumeUsd,
+    outcomes: facts.outcomes,
+  };
+}
+
+interface RawBulkMarket extends RawDetailShape {
   marketId?: unknown;
   closeTime?: unknown;
 }
@@ -87,10 +182,7 @@ interface RawBulkEvent {
   markets?: RawBulkMarket[] | null;
 }
 
-interface BulkIndex {
-  closeTime: number;
-  eventTitle: string | null;
-}
+interface BulkIndex extends MarketFacts {}
 
 /** Last successful bulk page. A 429 on refresh must not erase close times we already know. */
 let lastGoodBulk: Map<string, BulkIndex> | null = null;
@@ -106,7 +198,7 @@ const readBulkMarkets = createCachedRead(async () => {
       const closeTime = asCloseTime(market.closeTime);
       // A market with no id or no close time cannot contribute truth to this index.
       if (!marketId || closeTime === null) continue;
-      index.set(marketId, { closeTime, eventTitle });
+      index.set(marketId, { ...detailOf(market), closeTime, eventTitle });
     }
   }
   if (index.size > 0) lastGoodBulk = index;
@@ -117,7 +209,7 @@ const readBulkMarkets = createCachedRead(async () => {
  * What upstream said, without `closed`: `closed` is a fact about the clock, so it is derived
  * per caller from the cached close time instead of frozen into a 10s-old cache entry.
  */
-interface MarketFacts {
+interface MarketFacts extends MarketDetail {
   closeTime: number | null;
   eventTitle: string | null;
 }
@@ -130,7 +222,12 @@ const factsById = new Map<string, CachedFacts>();
 const inFlightById = new Map<string, Promise<MarketFacts | null>>();
 
 function metaOf(facts: MarketFacts, nowMs: number): MarketMeta {
-  return { closeTime: facts.closeTime, closed: isClosed(facts.closeTime, nowMs), eventTitle: facts.eventTitle };
+  return {
+    ...pickDetail(facts),
+    closeTime: facts.closeTime,
+    closed: isClosed(facts.closeTime, nowMs),
+    eventTitle: facts.eventTitle,
+  };
 }
 
 /** Reject after `ms` so one slow lookup cannot hold the tape for the shared 12s wrapper timeout. */
@@ -148,7 +245,7 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-interface RawMarket {
+interface RawMarket extends RawDetailShape {
   closeTime?: unknown;
   eventTitle?: unknown;
 }
@@ -160,6 +257,7 @@ async function requestFacts(marketId: string): Promise<MarketFacts> {
   );
   const rawTitle = market.eventTitle;
   return {
+    ...detailOf(market),
     closeTime: asCloseTime(market.closeTime),
     eventTitle: typeof rawTitle === "string" && rawTitle.trim() ? rawTitle.trim() : null,
   };
@@ -251,6 +349,7 @@ export async function resolveMarketMeta(ids: readonly string[], nowMs: number = 
     const hit = bulk.get(marketId);
     if (hit) {
       resolved.set(marketId, {
+        ...pickDetail(hit),
         closeTime: hit.closeTime,
         closed: isClosed(hit.closeTime, nowMs),
         eventTitle: hit.eventTitle,
@@ -270,15 +369,34 @@ export async function resolveMarketMeta(ids: readonly string[], nowMs: number = 
 }
 
 /**
- * Add `closeTime` and `closed` to feed rows without touching anything else in the row: the
- * tape's own serializer stays the only place the rest of the shape is built.
+ * Add the market facts a row prints (close time, closed, and BK-29's verbatim detail) without
+ * touching anything else in the row: the tape's own serializer stays the only place the rest
+ * of the shape is built.
  */
+export interface MarketRowDetail extends Omit<MarketDetail, "volumeUsd"> {
+  closeTime: number | null;
+  closed: boolean;
+  /** `pricing.volume` renamed for the row: USD. */
+  marketVolumeUsd: number | null;
+}
+
 export function attachMarketMeta<T extends { marketId: string }>(
   rows: readonly T[],
   meta: ReadonlyMap<string, MarketMeta>,
-): (T & { closeTime: number | null; closed: boolean })[] {
+): (T & MarketRowDetail)[] {
   return rows.map((row) => {
     const resolved = meta.get(row.marketId) ?? UNRESOLVED_MARKET;
-    return { ...row, closeTime: resolved.closeTime, closed: resolved.closed };
+    return {
+      ...row,
+      closeTime: resolved.closeTime,
+      closed: resolved.closed,
+      sportsLine: resolved.sportsLine,
+      sportsMarketType: resolved.sportsMarketType,
+      rulesPrimary: resolved.rulesPrimary,
+      rulesSecondary: resolved.rulesSecondary,
+      openTime: resolved.openTime,
+      marketVolumeUsd: resolved.volumeUsd,
+      outcomes: resolved.outcomes,
+    };
   });
 }

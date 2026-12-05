@@ -3,11 +3,11 @@
 import { InkCharacter } from "@/components/InkCharacter";
 import { ShareIcon } from "@/components/ZineIcons";
 import { useViewerTimeZone } from "@/components/useViewerTimeZone";
-import { FALLBACK_ZONE, betAge, closeLabel, strikeLabel, windowLabel, type MarketTiming } from "@/lib/labels";
+import { FALLBACK_ZONE, betAge, closeLabel, type MarketTiming } from "@/lib/labels";
+import { betQuestion, marketVolumeLabel } from "@/lib/rowDetail";
 import {
   formatCents,
   formatUsd,
-  microToCents,
   shortWallet,
   type TradeRow,
   type TradeSide,
@@ -69,14 +69,9 @@ export function TapeRow({
   const closed = trade.closed === true || (closeTime !== null && closeTime * 1000 <= now);
   const close = closeLabel(closeTime, now, timeZone) ?? (closed ? "closed" : null);
 
-  const cents = microToCents(trade.priceUsd);
-  // No close segment here: the row prints the close on its own labelled line just below,
-  // and one fact said twice reads as noise. The target and its price are what the strike
-  // adds, so a bare "↑ 100" never sits next to a Back button unlabelled.
-  const strike = strikeLabel(trade.marketTitle, cents, null, now, timeZone);
-  const eventTitle = windowLabel(trade.eventTitle, now, timeZone);
-  const marketTitle = windowLabel(trade.marketTitle, now, timeZone);
-  const title = eventTitle || strike || marketTitle || "Prediction Market";
+  // BK-29: the full question in one sentence, and the money already on the market.
+  const title = betQuestion(trade, now, timeZone);
+  const volume = marketVolumeLabel(trade.marketVolumeUsd);
 
   return (
     <article
@@ -136,18 +131,26 @@ export function TapeRow({
         </div>
 
         <h3 className="mt-2 font-bold text-[15px] leading-snug text-ink line-clamp-2">{title}</h3>
-        {trade.marketTitle && trade.eventTitle && trade.marketTitle !== trade.eventTitle && (
-          <p className="mt-0.5 text-xs text-ink-muted truncate">{strike ?? marketTitle}</p>
-        )}
 
         {/* The two facts, both labelled: when it was taken, and when it stops mattering. */}
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tabular-nums">
-          <span className="text-ink-muted">bet {betAge(trade.timestamp, now)}</span>
-          {close !== null && (
+          {/* BK-28: a closed row never prints "bet 2m ago" beside a close it contradicts. */}
+          {!closed && <span className="text-ink-muted">bet {betAge(trade.timestamp, now)}</span>}
+          {!closed && volume !== null && (
             <>
               <span aria-hidden="true" className="text-ink/25">
                 ·
               </span>
+              <span className="text-ink-muted">{volume} on the market</span>
+            </>
+          )}
+          {close !== null && (
+            <>
+              {!closed && (
+                <span aria-hidden="true" className="text-ink/25">
+                  ·
+                </span>
+              )}
               <span className={closed ? "text-coral font-bold" : "text-ink-muted"}>{close}</span>
             </>
           )}
@@ -157,7 +160,7 @@ export function TapeRow({
           <div className="flex items-center gap-2">
             {closed ? (
               <span className="font-mono text-[11px] font-bold text-ink-muted">
-                History only — this market is closed
+                History only · this market is closed
               </span>
             ) : (
               <>

@@ -9,7 +9,9 @@ import { InkCharacter } from "@/components/InkCharacter";
 import { SignDrawer } from "@/components/SignDrawer";
 import { useViewerTimeZone } from "@/components/useViewerTimeZone";
 import type { BetIntent } from "@/components/ZineTapeRow";
+import { clockTime } from "@/lib/buffer";
 import { FALLBACK_ZONE, closeLabel, strikeDetail, strikeHeadline, windowLabel } from "@/lib/labels";
+import { formatCents, formatUsd, shortWallet, type TradeRow } from "@/lib/tape";
 import { MAX_USD, MIN_USD } from "@/lib/units";
 
 export interface PredictTradeProps {
@@ -21,6 +23,15 @@ export interface PredictTradeProps {
   volumeLabel: string | null;
   /** BK-24's contract: unix seconds, or null when Jupiter publishes none. */
   closeTime: number | null;
+  /** BK-28: a closed market keeps its fills here as history and offers no trade buttons. */
+  closed?: boolean;
+  /** BK-29: upstream rules text, printed in full and never truncated. */
+  rulesPrimary?: string | null;
+  rulesSecondary?: string | null;
+  /** BK-29: link to the source market. */
+  sourceUrl?: string | null;
+  /** BK-28: fills for this market, closed or not. */
+  history?: TradeRow[];
   /** Server-provided epoch milliseconds; no render reads the wall clock. */
   now: number;
 }
@@ -47,6 +58,11 @@ export function PredictTradeClient({
   noCents,
   volumeLabel,
   closeTime,
+  closed = false,
+  rulesPrimary = null,
+  rulesSecondary = null,
+  sourceUrl = null,
+  history = [],
   now,
 }: PredictTradeProps) {
   const { publicKey, connected, wallets, disconnect } = useWallet();
@@ -144,6 +160,32 @@ export function PredictTradeClient({
             ) : null}
           </div>
 
+          {/* BK-29: the upstream rules in full, plus the source market link. */}
+          <section className="mt-5 rounded-xl border-[1.5px] border-ink bg-white p-4 space-y-2">
+            <h2 className="text-xs font-mono font-extrabold uppercase tracking-widest text-ink">
+              Market rules
+            </h2>
+            {rulesPrimary !== null ? (
+              <p className="text-sm text-ink leading-relaxed whitespace-pre-line break-words">{rulesPrimary}</p>
+            ) : (
+              <p className="text-sm text-ink-muted">No rules text published for this market.</p>
+            )}
+            {rulesSecondary !== null && (
+              <p className="text-sm text-ink leading-relaxed whitespace-pre-line break-words">{rulesSecondary}</p>
+            )}
+            {sourceUrl !== null && (
+              <a
+                href={sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-mono font-bold text-cobalt hover:underline"
+              >
+                Source market on Jupiter
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </section>
+
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="zine-card rounded-xl bg-mint-wash px-4 py-3">
               <div className="text-xs font-mono font-bold tracking-widest text-ink">YES</div>
@@ -170,7 +212,43 @@ export function PredictTradeClient({
           </div>
 
           <div className="mt-6 border-t-2 border-dashed border-ink/25 pt-5">
-            {!mounted ? (
+            {closed ? (
+              <div className="zine-card rounded-xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="px-2 py-0.5 text-[11px] font-mono font-extrabold bg-coral-wash border border-ink rounded">
+                    MARKET CLOSED
+                  </span>
+                  <span className="text-xs font-mono text-ink-muted">history, no live trading</span>
+                </div>
+                <p className="text-sm text-ink-muted">
+                  This market has closed. The fills below are history and cannot be traded.
+                </p>
+                <h3 className="text-xs font-mono font-extrabold uppercase tracking-widest text-ink">
+                  Fill history
+                </h3>
+                {history.length === 0 ? (
+                  <p className="text-xs font-mono text-ink-muted">
+                    No fills for this market in the current feed.
+                  </p>
+                ) : (
+                  <ul className="space-y-2">
+                    {history.map((fill) => (
+                      <li
+                        key={fill.id}
+                        className="flex flex-wrap items-center gap-x-2 gap-y-1 border border-ink/25 rounded-lg bg-paper px-3 py-2 text-xs font-mono tabular-nums"
+                      >
+                        <span className="font-bold">{shortWallet(fill.ownerPubkey)}</span>
+                        <span className={fill.side === "yes" ? "text-ink" : "text-coral"}>
+                          {fill.side.toUpperCase()} {formatCents(fill.priceUsd)}
+                        </span>
+                        <span className="font-extrabold">{formatUsd(fill.amountUsd)}</span>
+                        <span className="text-ink-muted">{clockTime(fill.timestamp)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : !mounted ? (
               <div className="zine-card rounded-xl p-4 text-sm font-mono text-ink-muted">
                 Checking wallet availability…
               </div>

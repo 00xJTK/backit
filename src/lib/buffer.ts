@@ -22,15 +22,39 @@ function timeOf(row: TradeRow): number {
 }
 
 /**
+ * BK-28: the live tape is live bets only. A market whose close time has passed is not
+ * tradable, whatever the trade feed says about the match time, so its fills are dropped
+ * here. The `closed` flag resolved in `markets.ts` is authoritative; a close time already in
+ * the past closes a row even when the flag has not caught up. The market page reads the
+ * unfiltered feed, because there the closed fills are the history.
+ */
+export function liveTrades<T extends Pick<TradeRow, "closed" | "closeTime">>(
+  rows: readonly T[],
+  nowMs: number = Date.now(),
+): T[] {
+  return rows.filter((row) => {
+    if (row.closed === true) return false;
+    const closeTime = row.closeTime;
+    return !(typeof closeTime === "number" && Number.isFinite(closeTime) && closeTime * 1000 < nowMs);
+  });
+}
+
+/**
  * Merge what we hold with a fresh page from the feed: one row per trade id (the newer copy
  * wins, so a corrected row replaces the one on screen), newest first, never more than `cap`.
- * Returning a new array keeps React state updates honest.
+ * Closed markets never enter or stay in the result. Returning a new array keeps React state
+ * updates honest.
  */
-export function mergeTrades(held: readonly TradeRow[], incoming: readonly TradeRow[], cap: number = BUFFER_CAP): TradeRow[] {
+export function mergeTrades(
+  held: readonly TradeRow[],
+  incoming: readonly TradeRow[],
+  cap: number = BUFFER_CAP,
+  nowMs: number = Date.now(),
+): TradeRow[] {
   const byId = new Map<string, TradeRow>();
   for (const row of held) byId.set(row.id, row);
   for (const row of incoming) byId.set(row.id, row);
-  return [...byId.values()]
+  return liveTrades([...byId.values()], nowMs)
     .sort((left, right) => timeOf(right) - timeOf(left))
     .slice(0, cap);
 }
@@ -78,6 +102,16 @@ function num(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+function optionalText(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
+function optionalStrings(value: unknown): string[] | null {
+  if (!Array.isArray(value)) return null;
+  const strings = value.filter((entry): entry is string => typeof entry === "string");
+  return strings.length > 0 ? strings : null;
+}
+
 /**
  * `/api/trades` is our own route, but it is still a network response: a row is accepted only
  * when every field the row renders is present and of the right type, and a malformed row is
@@ -116,6 +150,13 @@ export function parseTradeRows(value: unknown): TradeRow[] {
       timestamp,
       closeTime: closeTime === null ? null : Math.round(closeTime),
       closed: raw.closed === true,
+      sportsLine: optionalText(raw.sportsLine),
+      sportsMarketType: optionalText(raw.sportsMarketType),
+      rulesPrimary: optionalText(raw.rulesPrimary),
+      rulesSecondary: optionalText(raw.rulesSecondary),
+      openTime: num(raw.openTime),
+      marketVolumeUsd: num(raw.marketVolumeUsd),
+      outcomes: optionalStrings(raw.outcomes),
     });
   }
   return rows;

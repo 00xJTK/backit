@@ -28,6 +28,19 @@ export interface TradeRow {
   closeTime?: number | null;
   /** true only when the close time has passed, never from upstream status (BK-24) */
   closed?: boolean;
+  /**
+   * BK-29: market detail carried by `attachMarketMeta`, verbatim from upstream. Every field is
+   * optional because a row is still honest without it: a missing line is absent, not guessed.
+   */
+  sportsLine?: string | null;
+  sportsMarketType?: string | null;
+  rulesPrimary?: string | null;
+  rulesSecondary?: string | null;
+  /** unix seconds */
+  openTime?: number | null;
+  /** USD, `pricing.volume` (the market field is dollars; only trade amounts are micro-USD) */
+  marketVolumeUsd?: number | null;
+  outcomes?: string[] | null;
 }
 
 const MICRO = 1_000_000;
