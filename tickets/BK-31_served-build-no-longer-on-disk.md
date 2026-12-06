@@ -2,7 +2,7 @@
 id: BK-31
 title: "The public link serves a build that no longer exists on disk"
 requirements: [R-QUAL-2]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.05d
 blocked_by: []
@@ -42,3 +42,9 @@ Plus Jakarta Sans, and `/api/trending` returns `{events: [...]}` rather than the
 A build was run against the live tree while the service kept serving the previous build's HTML. Either the service is
 restarted as the last step of every build, or the build output moves to a release directory and the service points at
 it — never rebuild `.next` underneath a running process.
+
+## Closed 2026-12-06 19:09 — restarted, styled again
+
+`systemctl --user restart backit.service`, active since 19:09:08. On the public link: one stylesheet, body font Plus
+Jakarta Sans, no sideways scroll, the tape rendering rows with close times and market volume. The stylesheet the page
+asks for (`3-jpz1z17dxo1.css`) returns 200 on `127.0.0.1:3210`; the one the old process asked for returned 500.
