@@ -2,10 +2,10 @@
 
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
-**Tickets:** 33  
-**OPEN:** 9  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 16  **CUT:** 3  
+**Tickets:** 34  
+**OPEN:** 7  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 19  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `ee88757`  
+**Code base:** `cefc6b5`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -30,16 +30,17 @@
 | BK-18 | DONE | 0.3d | G3 | R-FR-1, R-FR-5 | Fade: take the other side of the row in one tap | BK-14 |
 | BK-19 | OPEN | 0.4d | G5 | R-DIST-2, R-FR-5 | The ninety-second demo, captured rather than described | BK-03 |
 | BK-20 | OPEN | 0.4d | G4 | R-FR-7, R-FR-1 | My Positions: a fourth tab, a connected wallet, and every position, and every receipt | BK-21 |
-| BK-21 | OPEN | 0.4d | G3 | R-FR-1, R-FR-7 | Wallet connect and the sign drawer, on the real page and not a harness | — |
+| BK-21 | OPEN | 0.4d | G3 | R-FR-1, R-FR-7 | Wallet connect and the sign drawer, on the real page and not a harness | BK-03 |
 | BK-22 | DONE | 0.2d | G5 | R-QUAL-3, R-DIST-1 | Page hygiene: privacy, terms, 404, error, robots, manifest | — |
 | BK-23 | CUT | 0.4d | G3 | R-FR-5, R-QUAL-3 | Paper Zine theme: tokens, texture, ink mascot | BK-13 |
 | BK-24 | DONE | 0.3d | G3 | R-FR-5, R-QUAL-1 | Market truth: filter on close time, not on a stale status | — |
 | BK-25 | DONE | 0.3d | G3 | R-FR-5, R-QUAL-3 | Say when the bet was taken, and when the market closes, in the viewer's clock | — |
 | BK-26 | DONE | 0.2d | G3 | R-FR-5 | A strike is a target: label it, never float it | — |
-| BK-27 | OPEN | 0.1d | G3 | R-QUAL-1 | Delete the trending module nothing imports | — |
-| BK-28 | OPEN | 0.2d | G3 | R-FR-5, R-QUAL-1 | The live tape shows fills from markets that are already closed | — |
+| BK-27 | DONE | 0.1d | G3 | R-QUAL-1 | Delete the trending module nothing imports | — |
+| BK-28 | DONE | 0.2d | G3 | R-FR-5, R-QUAL-1 | The live tape shows fills from markets that are already closed | — |
 | BK-29 | OPEN | 0.3d | G3 | R-FR-5, R-QUAL-3 | A row does not say enough for a stranger to understand the bet | — |
-| BK-30 | OPEN | 0.3d | G3 | R-FR-5, R-QUAL-1 | Trending shows one board and prices of 0.1c and 100c | — |
+| BK-30 | DONE | 0.3d | G3 | R-FR-5, R-QUAL-1 | Trending shows one board and prices of 0.1c and 100c | — |
+| BK-31 | OPEN | 0.05d | G5 | R-QUAL-2 | The public link serves a build that no longer exists on disk | — |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
 | BS-02 | BLOCKED | - | - | — | DNS record backorfade.agoro.com.ng (Temi) | — |
 | BS-03 | CUT | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |

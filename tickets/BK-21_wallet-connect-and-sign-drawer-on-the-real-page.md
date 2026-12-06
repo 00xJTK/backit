@@ -5,7 +5,7 @@ requirements: [R-FR-1, R-FR-7]
 state: OPEN
 owner: Muse
 estimate: 0.4d
-blocked_by: []
+blocked_by: [BK-03]
 gate: G3
 ---
 
@@ -38,3 +38,9 @@ product cannot be used from the page we show them.
 ## Note 2026-12-05
 
 The UI is in place from `e499964`: Connect Wallet, a $5/$25/custom stake selector that feeds every row, and `Back $5` / `Fade $5` on each row. NOT closed, because no signature has been made through it yet. That is `BK-03`.
+
+## Note 2026-12-06 — the dependency is now recorded
+
+Seen on the live page: Connect Wallet, `TAP STAKE: $5 / $25 / $`, and `Back $5` / `Fade $5` on every row. The only
+thing between this and closed is one signature made through the drawer, which is `BK-03`. `blocked_by: [BK-03]` is
+now in the frontmatter so the board shows one gate instead of two free-floating opens.

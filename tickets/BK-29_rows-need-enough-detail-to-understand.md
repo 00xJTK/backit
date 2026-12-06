@@ -42,3 +42,15 @@ Upstream already carries the missing facts: `rulesPrimary`, `rulesSecondary`, `s
 - `/b/predict/<id>` shows the upstream rules text for the same three ids.
 - No row prints a placeholder such as "Untitled market" when the feed had a title.
 - Unit test: `Over` + `sportsLine: 2.5` renders the line; a missing `sportsLine` renders the plain title, not "2.5".
+
+## Note 2026-12-06 — the rows are landed, the second bullet is not
+
+On a build of `cefc6b5` the tape shows all three shapes on one screen: a 5-minute window ("Solana Up or Down -
+Dec 6, 6:45–7:00 PM GMT+1 · Up"), a sports line ("Chargers vs. Buccaneers · Chargers (spreads -7.5)") and a yearly
+strike ("target $40,000 · 49c · closes 1 Jan 2027 05:00 UTC"). `tests/row-detail.test.ts` covers the line, the
+signed spread and the missing-line case.
+
+The `/b/predict/<id>` bullet cannot be checked while the per-market call is rate limited: the page answers
+"BACK OR FADE · MARKET CLOSED / Market unavailable / [API Gateway] Too many requests". An upstream 429 is being
+presented as a closed market, which is a false claim about a live market and a defect in its own right. This
+ticket closes when the page shows the rules text on a minute the upstream is answering.

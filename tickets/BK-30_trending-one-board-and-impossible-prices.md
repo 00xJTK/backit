@@ -2,7 +2,7 @@
 id: BK-30
 title: "Trending shows one board and prices of 0.1c and 100c"
 requirements: [R-FR-5, R-QUAL-1]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.3d
 blocked_by: []
@@ -48,3 +48,13 @@ call, taken before this was measured.
 - Both YES and NO prices and a close time render on every trending row.
 - Unit test on a fixture with one 58-market event and nine normal events: the big board contributes 4 rows, not 20.
 - `/api/trending` and the page return the same shape, so there is one Trending in the codebase, not two.
+
+## Closed 2026-12-06 — measured on the real feed, build of `cefc6b5`
+
+- `/api/trending` returned **8 events holding 30 markets**, no event contributing more than **4**. Before: 20 rows
+  from a single 58-market nominee board.
+- Price band over all 30 markets: **2.1c to 87.4c**. Zero rows outside 2c–98c. Before: 0.1c to 100c.
+- Every market carried a close time; the tab renders one block per event, and each row shows YES, NO and the close
+  time ("YES 34c · NO 66c · closes 19 Apr 2027 03:59 UTC").
+- `tests/trending-selection.test.ts`, 8 tests, including the fixture where one event holds 58 markets and must
+  contribute 4 rows.

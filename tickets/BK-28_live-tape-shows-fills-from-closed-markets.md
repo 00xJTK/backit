@@ -2,7 +2,7 @@
 id: BK-28
 title: "The live tape shows fills from markets that are already closed"
 requirements: [R-FR-5, R-QUAL-1]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.2d
 blocked_by: []
@@ -46,3 +46,11 @@ of live bets anyway.
 - No row anywhere shows a bet age and a close time that cannot both be true.
 - Unit test: a feed page of 20 rows, 6 marked closed, yields 14 rows on Live and keeps all 20 feed ids
   available to the market page.
+
+## Closed 2026-12-06 — measured on a build of `cefc6b5`
+
+- 7 polls of `/api/tape` across 60 seconds: **72 row-observations, 0 with `closed: true`**, 11 distinct markets.
+- The same page before the fix showed 6 of 20 rows marked `CLOSED` with "History only — this market is closed".
+- `tests/tape-closed.test.ts`, 7 tests: the 20-row/6-closed page leaves 14 on Live, all 20 ids stay available to
+  the market page, a past close time drops a row even when `closed` is false, and an unknown close time is not
+  read as closed.
