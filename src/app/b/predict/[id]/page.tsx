@@ -3,12 +3,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { InkCharacter } from "@/components/InkCharacter";
-import { getMarket, jupGet, JupiterError } from "@/lib/jupiter";
+import { eventTitle, getMarket, readMarket } from "@/lib/jupiter";
 import { attachMarketMeta, isClosed, resolveMarketMeta } from "@/lib/markets";
 import { getRecentTrades, type TradeRow } from "@/lib/tape";
 import { requestNow } from "@/lib/clock";
 import { priceCents } from "@/lib/units";
 import { PredictTradeClient } from "@/components/PredictTradeClient";
+import { RetryMarketButton } from "@/components/RetryMarketButton";
+import {
+  staleNotice,
+  unavailableBadge,
+  unavailableMessage,
+  unavailableTitle,
+  type UnavailableKind,
+} from "@/lib/market-view";
 
 /** The market page's own view of a market: `getMarket` already returns these fields. */
 interface MarketWithRules {
@@ -106,65 +114,75 @@ type LoadedMarket =
       rulesSecondary: string | null;
       /** Fills for this market from the feed, closed or not: on this page they are history. */
       history: HistoryFill[];
+      /** BK-32: the last good body, served because the refresh was refused. */
+      stale: boolean;
+      /** Epoch ms the body was read from upstream, so the page can say how old it is. */
+      readAt: number;
     }
-  | { ok: false; title: string; message: string };
+  | { ok: false; kind: UnavailableKind; title: string; message: string };
 
 async function loadMarket(id: string): Promise<LoadedMarket> {
-  try {
-    const market = await getMarket(id);
-    const extra = market as typeof market & MarketWithRules;
-
-    let eventTitle: string | null = null;
-    try {
-      const event = await jupGet<{ metadata?: { title?: string } }>(`/prediction/v1/events/${market.eventId}`);
-      eventTitle = typeof event.metadata?.title === "string" ? event.metadata.title : null;
-    } catch {
-      eventTitle = null; // a missing event title must never break the page
-    }
-
-    // BK-28: the fills are read unfiltered here. This page is where a closed market's trades
-    // remain visible, with their real times, while the live tape drops them.
-    let history: HistoryFill[] = [];
-    try {
-      const feed = await getRecentTrades(20);
-      const mine = feed.filter((row) => row.marketId === market.marketId);
-      const meta = await resolveMarketMeta(mine.map((row) => row.marketId));
-      history = rememberFills(market.marketId, attachMarketMeta(mine, meta));
-    } catch {
-      history = [];
-    }
-
-    const closeTime =
-      typeof market.closeTime === "number" && Number.isFinite(market.closeTime) ? market.closeTime : null;
-
+  const read = await readMarket(id);
+  if (read.kind !== "ok") {
+    // BK-32: "busy" is not "closed" and not "missing". The badge and words are chosen here,
+    // never by the upstream's raw text.
     return {
-      ok: true,
-      marketId: market.marketId,
-      title: market.title,
-      eventTitle,
-      yesCents: priceCents(market.pricing.buyYesPriceUsd),
-      noCents: priceCents(market.pricing.buyNoPriceUsd),
-      volumeLabel: Number.isFinite(market.pricing.volume) ? compactUsd(market.pricing.volume) : null,
-      // BK-24's contract: unix seconds, or null when Jupiter does not publish one. Never guessed.
-      closeTime,
-      // The clock is the truth; upstream `status` can lag, so "not open" is also closed.
-      closed: market.status !== "open" || isClosed(closeTime),
-      status: market.status,
-      rulesPrimary: textOf(extra.rulesPrimary),
-      rulesSecondary: textOf(extra.rulesSecondary),
-      history,
+      ok: false,
+      kind: read.kind,
+      title: unavailableTitle(read.kind),
+      message: unavailableMessage(read.kind, read.kind === "busy" ? null : read.message),
     };
-  } catch (error) {
-    const message =
-      error instanceof JupiterError ? error.message : "Could not load this prediction market right now.";
-    return { ok: false, title: "Market unavailable", message };
   }
+
+  const market = read.market;
+  const extra = market as typeof market & MarketWithRules;
+
+  // BK-32: cached for 60s; a refused refresh leaves the title null rather than breaking the page.
+  const title = await eventTitle(market.eventId);
+
+  // BK-28: the fills are read unfiltered here. This page is where a closed market's trades
+  // remain visible, with their real times, while the live tape drops them.
+  let history: HistoryFill[] = [];
+  try {
+    const feed = await getRecentTrades(20);
+    const mine = feed.filter((row) => row.marketId === market.marketId);
+    const meta = await resolveMarketMeta(mine.map((row) => row.marketId));
+    history = rememberFills(market.marketId, attachMarketMeta(mine, meta));
+  } catch {
+    history = [];
+  }
+
+  const closeTime = typeof market.closeTime === "number" && Number.isFinite(market.closeTime) ? market.closeTime : null;
+
+  return {
+    ok: true,
+    marketId: market.marketId,
+    title: market.title,
+    eventTitle: title,
+    yesCents: priceCents(market.pricing.buyYesPriceUsd),
+    noCents: priceCents(market.pricing.buyNoPriceUsd),
+    volumeLabel: Number.isFinite(market.pricing.volume) ? compactUsd(market.pricing.volume) : null,
+    // BK-24's contract: unix seconds, or null when Jupiter does not publish one. Never guessed.
+    closeTime,
+    // The clock is the truth; upstream `status` can lag, so "not open" is also closed.
+    closed: market.status !== "open" || isClosed(closeTime),
+    status: market.status,
+    rulesPrimary: textOf(extra.rulesPrimary),
+    rulesSecondary: textOf(extra.rulesSecondary),
+    history,
+    stale: read.stale,
+    readAt: read.readAt,
+  };
 }
 
 async function PredictMarketContent({ id, now }: { id: string; now: number }) {
   const result = await loadMarket(id);
   if (!result.ok) {
-    return <MarketUnavailable title={result.title} message={result.message} />;
+    return result.kind === "busy" ? (
+      <MarketBusy title={result.title} message={result.message} />
+    ) : (
+      <MarketUnavailable title={result.title} message={result.message} />
+    );
   }
 
   return (
@@ -181,18 +199,51 @@ async function PredictMarketContent({ id, now }: { id: string; now: number }) {
       rulesSecondary={result.rulesSecondary}
       sourceUrl={`https://jup.ag/prediction/${encodeURIComponent(result.marketId)}`}
       history={result.history}
+      notice={result.stale ? staleNotice(result.readAt, now) : null}
       now={now}
     />
   );
 }
 
+/**
+ * BK-32: the upstream is throttled or down. The market's state is unknown, so the page says
+ * that and offers a retry — it never claims the market closed. The URL keeps working.
+ */
+function MarketBusy({ title, message }: { title: string; message: string }) {
+  return (
+    <div className="min-h-screen px-3 sm:px-4 py-10">
+      <div className="paper-sheet mx-auto max-w-xl rounded-2xl border-2 border-ink shadow-[4px_4px_0_#18181B] p-6 sm:p-8 space-y-4 text-center">
+        <InkCharacter variant="scribble" className="w-20 h-16 mx-auto" />
+        <span className="inline-block px-2.5 py-0.5 text-xs font-mono font-bold bg-sky-wash text-cobalt border border-ink rounded">
+          {unavailableBadge("busy")}
+        </span>
+        <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold text-ink">{title}</h1>
+        <p className="text-sm text-ink-muted max-w-md mx-auto">{message}</p>
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <RetryMarketButton />
+          <Link
+            href="/"
+            className="zine-btn inline-flex items-center justify-center bg-white text-ink text-xs font-extrabold px-4 py-2.5 rounded-xl border-2 border-ink"
+          >
+            ← Back to Live Tape
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A market that truly could not be read: 404 or a refusal we cannot classify. No badge here
+ * says "closed", because no upstream body said so.
+ */
 function MarketUnavailable({ title, message }: { title: string; message: string }) {
   return (
     <div className="min-h-screen px-3 sm:px-4 py-10">
       <div className="paper-sheet mx-auto max-w-xl rounded-2xl border-2 border-ink shadow-[4px_4px_0_#18181B] p-6 sm:p-8 space-y-4 text-center">
         <InkCharacter variant="expired" className="w-20 h-16 mx-auto" />
         <span className="inline-block px-2.5 py-0.5 text-xs font-mono font-bold bg-coral-wash text-ink border border-ink rounded">
-          BACK OR FADE · MARKET CLOSED
+          {unavailableBadge("missing")}
         </span>
         <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold text-ink">{title}</h1>
         <p className="text-sm text-ink-muted max-w-md mx-auto">{message}</p>
@@ -208,6 +259,7 @@ function MarketUnavailable({ title, message }: { title: string; message: string 
     </div>
   );
 }
+
 
 function MarketSkeleton() {
   return (

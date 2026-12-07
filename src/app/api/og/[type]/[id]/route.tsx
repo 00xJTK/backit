@@ -189,16 +189,18 @@ function Shell({ children, note }: { children: ReactNode; note?: string }) {
   );
 }
 
-function FallbackCard() {
+function FallbackCard({ closed = false }: { closed?: boolean }) {
   return (
     <Shell>
       <div style={{ display: "flex", flexDirection: "column", marginTop: 72 }}>
         <div style={{ display: "flex", fontSize: 24, color: CORAL, fontWeight: 700, letterSpacing: 2, marginBottom: 14 }}>
-          BACK OR FADE · MARKET CLOSED
+          {closed ? "BACK OR FADE · MARKET CLOSED" : "BACK OR FADE · MARKET UNAVAILABLE"}
         </div>
         <div style={{ display: "flex", fontSize: 76, fontWeight: 700, color: FG }}>{FALLBACK_TEXT}</div>
         <div style={{ display: "flex", fontSize: 26, color: MUTED, marginTop: 20 }}>
-          This market is closed or unavailable. Visit backorfade for live bets.
+          {closed
+            ? "This market is closed. Visit backorfade for live bets."
+            : "This market could not be read right now, which does not mean it closed. Visit backorfade for live bets."}
         </div>
       </div>
     </Shell>
@@ -286,9 +288,9 @@ function pixelResponse(): Response {
   });
 }
 
-function fallbackResponse(): Response {
+function fallbackResponse(closed = false): Response {
   try {
-    return toImage(<FallbackCard />);
+    return toImage(<FallbackCard closed={closed} />);
   } catch {
     try {
       return toImage(
@@ -344,7 +346,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ type: string; 
     if (kind === "predict") {
       try {
         const market = await getMarket(raw);
-        if (!market || market.status !== "open" || typeof market.title !== "string") return fallbackResponse();
+        if (!market || typeof market.title !== "string") return fallbackResponse();
+        // BK-32: "closed" is printed only when an upstream body says so, never when the read failed.
+        if (market.status !== "open") return fallbackResponse(true);
         const yes = priceCents(market.pricing.buyYesPriceUsd);
         const no = priceCents(market.pricing.buyNoPriceUsd);
         if (!Number.isFinite(yes) || !Number.isFinite(no)) return fallbackResponse();
