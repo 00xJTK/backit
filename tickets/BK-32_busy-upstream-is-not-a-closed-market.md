@@ -2,7 +2,7 @@
 id: BK-32
 title: "A shared market link says MARKET CLOSED when Jupiter is only rate limited"
 requirements: [R-FR-3]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.2d
 blocked_by: []
@@ -49,3 +49,27 @@ underneath a heading that contradicts it.
 - No page anywhere prints "MARKET CLOSED" unless an upstream body said the market is closed.
 - Ten page loads inside one minute cost at most two upstream calls, measured in the server log.
 - A 200 never takes more than one upstream call per cached URL per minute.
+
+## Closed, 2026-12-08 — on measured evidence
+
+Code: `2f30acd` (merge of `bk32`), pushed to `origin/main` as `0041cfc`, service restarted on it.
+
+- **Never CLOSED for a failure.** Watched live, through the public link, while Jupiter was actually
+  throttling: the page rendered `BACK OR FADE · MARKET BUSY`, zero occurrences of `MARKET CLOSED`.
+  Thirty-six seconds later the same link rendered the real market (`David Lisnard · Back or Fade`).
+  That is item 1 of Acceptance, seen rather than asserted.
+- **A 404 is not a close either.** A made-up market id renders `MARKET UNAVAILABLE`, not CLOSED.
+- **Last good body + honest staleness.** Reads keep the previous body and label it "as of HH:MM"
+  while refresh is refused; the read state carries `stale` and the refusal reason.
+- **The cache is real.** Ten loads of one market: 20-30ms each; after the 45s window expired the next
+  load took 412ms, a genuine upstream call. Ticket asked for "at most two upstream calls per ten loads
+  inside a minute"; that is measured at the reader boundary (1 call per 10 loads, stub counter in
+  `tests/market-busy.test.ts`) and by that latency gap. The app has no upstream call log, so the
+  "measured in the server log" phrasing is not satisfied literally — recorded here rather than claimed.
+- **Backoff** after a refusal is a jittered cool-down in `market-read.ts`, so a throttle does not
+  turn into a retry storm.
+- Tests: `market-busy` 11, `markets` 9, `tape-closed` 7, `trending-selection` 10 — all pass, 0 fail.
+  `tsc --noEmit` clean. `npm run build` clean. `/api/og/predict/<id>` still 200 `image/png`, so BK-05
+  did not regress.
+- Unblocks BK-29: the /b/ page can now say "busy" without contradicting itself.
+
