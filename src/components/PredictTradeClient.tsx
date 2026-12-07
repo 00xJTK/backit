@@ -32,6 +32,8 @@ export interface PredictTradeProps {
   sourceUrl?: string | null;
   /** BK-28: fills for this market, closed or not. */
   history?: TradeRow[];
+  /** BK-32: the last good body is being served; this line says how old it is. */
+  notice?: string | null;
   /** Server-provided epoch milliseconds; no render reads the wall clock. */
   now: number;
 }
@@ -63,6 +65,7 @@ export function PredictTradeClient({
   rulesSecondary = null,
   sourceUrl = null,
   history = [],
+  notice = null,
   now,
 }: PredictTradeProps) {
   const { publicKey, connected, wallets, disconnect } = useWallet();
@@ -134,6 +137,14 @@ export function PredictTradeClient({
         </header>
 
         <main className="paper-sheet rounded-2xl border-2 border-ink shadow-[4px_4px_0_#18181B] p-5 sm:p-7">
+          {notice !== null ? (
+            <p
+              role="status"
+              className="mb-4 rounded-lg border border-ink bg-sky-wash px-3 py-2 text-[11px] font-mono font-bold text-cobalt"
+            >
+              {notice}
+            </p>
+          ) : null}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
             <span className="px-2 py-0.5 bg-sky-wash text-cobalt font-bold border border-ink rounded">
               PREDICTION MARKET

@@ -273,8 +273,10 @@ async function fetchFacts(marketId: string): Promise<MarketFacts | null> {
     try {
       return await requestFacts(marketId);
     } catch (error) {
-      // 502 is the wrapper's mapping for 429 and 5xx; 404 is a market that does not exist.
-      const throttled = error instanceof JupiterError && error.status === 502;
+      // BK-32: the wrapper now preserves 429 and 5xx instead of mapping every failure to 502;
+      // both mean "throttled or broken upstream", so both back off the same way. 404 is a
+      // market that does not exist.
+      const throttled = error instanceof JupiterError && (error.status === 429 || error.status >= 500);
       if (!throttled) return null;
       const backoff = RETRY_BACKOFF_MS[attempt];
       if (backoff === undefined) {

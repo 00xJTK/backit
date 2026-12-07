@@ -1,5 +1,5 @@
 import { actionError, json, optionsResponse } from "@/lib/cors";
-import { buildPredictionOrder, getMarket, JupiterError, tradingStatus } from "@/lib/jupiter";
+import { buildPredictionOrder, fetchMarket, JupiterError, tradingStatus } from "@/lib/jupiter";
 import { isSolanaAddress, parseUsd, priceCents, USDC_MINT, usdToMicro, MAX_USD, MIN_USD } from "@/lib/units";
 
 function baseUrl(req: Request): string {
@@ -20,7 +20,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ marketId: strin
     if (!status.trading_active) {
       return actionError("Prediction trading is paused upstream. Try again shortly.", 503);
     }
-    const market = await getMarket(marketId);
+    const market = await fetchMarket(marketId);
     if (market.status !== "open") {
       return actionError(`This market is ${market.status}. Pick an open market in back.it.`, 400);
     }
@@ -73,7 +73,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ marketId: stri
   if (!account || !isSolanaAddress(account)) return actionError("That wallet address is not a valid Solana address.");
 
   try {
-    const market = await getMarket(marketId);
+    const market = await fetchMarket(marketId);
     if (market.status !== "open") return actionError(`This market is ${market.status}.`, 400);
 
     const order = await buildPredictionOrder({

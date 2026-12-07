@@ -1,15 +1,12 @@
+import { createKeyedRead } from "./feed-cache.ts";
+import { JupiterError, isBusyStatus } from "./jupiter-error.ts";
+import { createMarketReader, type MarketRead } from "./market-read.ts";
+
 const BASE = "https://api.jup.ag";
 const TIMEOUT_MS = 12_000;
 
-export class JupiterError extends Error {
-  readonly status: number;
-
-  constructor(message: string, status: number) {
-    super(message);
-    this.name = "JupiterError";
-    this.status = status;
-  }
-}
+/** BK-32: re-exported where every existing caller already imports it from. */
+export { JupiterError, isBusyStatus };
 
 function headers(): Record<string, string> {
   const key = process.env.JUPITER_API_KEY;
@@ -37,10 +34,13 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (!res.ok) {
     const message = (body as { message?: string } | null)?.message ?? `Jupiter returned ${res.status}.`;
-    throw new JupiterError(message, res.status === 404 ? 404 : 502);
+    // BK-32: keep the upstream status. Collapsing 429 to 502 is what let a throttled gateway
+    // render as a closed market; the status is the only thing that tells the two apart.
+    throw new JupiterError(message, res.status);
   }
   return body as T;
 }
+
 
 export interface Pricing {
   buyYesPriceUsd: number;
@@ -90,9 +90,55 @@ export async function listEvents(params: { category?: string; search?: string; l
   return events.slice(0, limit);
 }
 
-export async function getMarket(marketId: string): Promise<Market> {
+/**
+ * BK-32: one cached read per market id, 45s TTL, one in-flight call shared by concurrent
+ * viewers, and the last good body served for up to ten minutes when a refresh is refused.
+ * `readMarket` keeps the distinction the page needs; `getMarket` is the throwing form the rest
+ * of the app already uses.
+ */
+const marketReader = createMarketReader({
+  load: (marketId) => call<Market>(`/prediction/v1/markets/${encodeURIComponent(marketId)}`),
+});
+
+export function readMarket(marketId: string): Promise<MarketRead> {
+  return marketReader.read(marketId);
+}
+
+/** Event metadata (the title) read once per 60s: it changes far slower than a price. */
+const EVENT_TTL_MS = 60_000;
+
+const readEvent = createKeyedRead<string, PredictionEvent>(
+  (eventId) => call<PredictionEvent>(`/prediction/v1/events/${encodeURIComponent(eventId)}`),
+  { ttlMs: EVENT_TTL_MS },
+);
+
+/** The event title, or null. A missing title must never break the page or spend the budget. */
+export async function eventTitle(eventId: string | undefined): Promise<string | null> {
+  if (!eventId) return null;
+  try {
+    const read = await readEvent(eventId);
+    const title = read.value.metadata?.title;
+    return typeof title === "string" && title.trim() ? title : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The network read with no cache and no stale fallback: order building and market actions use
+ * this, because a 45s-old `status: "open"` is not good enough to trade on.
+ */
+export async function fetchMarket(marketId: string): Promise<Market> {
   return call<Market>(`/prediction/v1/markets/${encodeURIComponent(marketId)}`);
 }
+
+export async function getMarket(marketId: string): Promise<Market> {
+  const read = await readMarket(marketId);
+  if (read.kind === "ok") return read.market;
+  const status = read.kind === "busy" ? 429 : read.kind === "missing" ? 404 : 502;
+  throw new JupiterError(read.message, status);
+}
+
 
 export interface OrderRequest {
   ownerPubkey: string;
