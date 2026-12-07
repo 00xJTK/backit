@@ -3,9 +3,9 @@
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
 **Tickets:** 35  
-**OPEN:** 6  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 21  **CUT:** 3  
+**OPEN:** 6  **BLOCKED:** 1  **PARKED:** 3  **DONE:** 22  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `0041cfc`  
+**Code base:** `c0037b7`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -13,7 +13,7 @@
 | BK-01 | DONE | 0.1d | G1 | R-FR-1 | Gate 1: prove Jupiter answers from this box | — |
 | BK-02 | DONE | 0.3d | G1 | R-FR-1, R-FR-2, R-QUAL-2 | Scaffold, shared CORS, actions.json, prediction GET | — |
 | BK-03 | OPEN | 0.5d | G2 | R-FR-1, R-QUAL-3 | One real mainnet prediction trade, signed and linked | — |
-| BK-04 | BLOCKED | 0.5d | G2 | R-FR-2, R-FR-3 | HTTPS, then zero errors in the Dialect inspector | BS-02 |
+| BK-04 | BLOCKED | 0.5d | G2 | R-FR-2, R-FR-3 | HTTPS, then zero errors in the Dialect inspector | — |
 | BK-05 | DONE | 0.5d | G3 | R-FR-4, R-QUAL-1 | OG cards that survive a dead market | — |
 | BK-06 | DONE | 0.5d | G3 | R-FR-1, R-QUAL-1 | Perps surface: a real price, and a link that actually trades | — |
 | BK-07 | CUT | 0.4d | G3 | R-FR-1 | Perps execution: closed, because Jupiter publishes no order API | — |
@@ -43,7 +43,7 @@
 | BK-31 | DONE | 0.05d | G5 | R-QUAL-2 | The public link serves a build that no longer exists on disk | — |
 | BK-32 | DONE | 0.2d | G4 | R-FR-3 | A shared market link says MARKET CLOSED when Jupiter is only rate limited | — |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
-| BS-02 | BLOCKED | - | - | — | DNS record backorfade.agoro.com.ng (Temi) | — |
+| BS-02 | DONE | - | - | — | DNS record backorfade.agoro.com.ng (Temi) | — |
 | BS-03 | CUT | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |
 
 ## The two rules
