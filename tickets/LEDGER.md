@@ -5,7 +5,7 @@
 **Tickets:** 35  
 **OPEN:** 7  **BLOCKED:** 2  **PARKED:** 3  **DONE:** 20  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `8b099e8`  
+**Code base:** `2f30acd`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
