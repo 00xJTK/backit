@@ -289,9 +289,15 @@ async function fetchFacts(marketId: string): Promise<MarketFacts | null> {
   return null;
 }
 
-async function lookupMarket(marketId: string, nowMs: number): Promise<MarketMeta> {
+/** Facts read within the TTL window, or null. Never spends a request. */
+function freshFacts(marketId: string): MarketFacts | null {
   const cached = factsById.get(marketId);
-  if (cached && Date.now() - cached.at < MARKET_META_TTL_MS) return metaOf(cached, nowMs);
+  return cached && Date.now() - cached.at < MARKET_META_TTL_MS ? cached : null;
+}
+
+async function lookupMarket(marketId: string, nowMs: number): Promise<MarketMeta> {
+  const cached = freshFacts(marketId);
+  if (cached) return metaOf(cached, nowMs);
 
   const pending = inFlightById.get(marketId);
   if (pending) {
@@ -319,6 +325,14 @@ async function lookupMisses(
 ): Promise<Map<string, MarketMeta>> {
   const out = new Map<string, MarketMeta>();
   for (const marketId of marketIds) {
+    // A market already read inside the TTL costs no request, so the phase budget and a 429
+    // cooldown must not discard it: that is how a row lost the line, volume and close time
+    // it had shown a second earlier.
+    const cached = freshFacts(marketId);
+    if (cached) {
+      out.set(marketId, metaOf(cached, nowMs));
+      continue;
+    }
     // Stop at the budget or at the first refusal: one 429 means the rest will 429 too.
     if (Date.now() >= deadlineMs || isThrottled()) break;
     out.set(marketId, await lookupMarket(marketId, nowMs));
