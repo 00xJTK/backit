@@ -27,6 +27,14 @@ behind a cloudflared tunnel, which proves everything except a stable domain in t
 - `dial.to/developer` reports zero CORS and zero schema errors for the action URL, screenshot in `docs/EVIDENCE.md`.
 - `curl -s <bad market>` returns 400 JSON, and no HTML error page exists on any action route.
 
+## Correction 2026-12-08 11:10 — the DNS half is NOT done
+
+The note below says `BS-02` is closed and the record resolves. Checked again from this box just now,
+and it does not: `dig +short backit.agoro.com.ng` returns no answer from 1.1.1.1, 8.8.8.8 and
+9.9.9.9, and `https://backit.agoro.com.ng` answers nothing at all. So this ticket is blocked on the
+A record as well as on the root hand for nginx and the certificate. Both are outside what `muse` may
+do. Left in place rather than rewritten, because the earlier note is what was believed at the time.
+
 ## Note 2026-12-08 — the DNS half is done
 
 `BS-02` is closed: the record resolves to `169.58.51.51` from three resolvers. Nothing about the

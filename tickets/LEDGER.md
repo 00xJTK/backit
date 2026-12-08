@@ -5,7 +5,7 @@
 **Tickets:** 39  
 **OPEN:** 5  **BLOCKED:** 1  **PARKED:** 3  **DONE:** 27  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `da900af`  
+**Code base:** `4894342`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
