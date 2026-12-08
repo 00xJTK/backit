@@ -193,7 +193,8 @@ interface RawBulkEvent {
   markets?: RawBulkMarket[] | null;
 }
 
-interface BulkIndex extends MarketFacts {}
+/** A bulk page's markets carry exactly the facts a lookup does, so the index keys on the same shape. */
+type BulkIndex = MarketFacts;
 
 /** Last successful bulk page. A 429 on refresh must not erase close times we already know. */
 let lastGoodBulk: Map<string, BulkIndex> | null = null;

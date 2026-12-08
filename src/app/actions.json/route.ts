@@ -1,4 +1,4 @@
-import { ACTIONS_CORS_HEADERS, actionError, json, optionsResponse } from "@/lib/cors";
+import { ACTIONS_CORS_HEADERS, optionsResponse } from "@/lib/cors";
 
 const RULES = [
   { pathPattern: "/b/predict/**", apiPath: "/api/actions/predict/**" },
