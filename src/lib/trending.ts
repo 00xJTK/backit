@@ -46,8 +46,10 @@ export interface TrendingEvent {
   eventId: string;
   title: string;
   imageUrl: string | null;
-  /** micro-USD */
+  /** micro-USD, lifetime. Shown as context, never used for the sort. */
   volumeMicro: number;
+  /** micro-USD traded in the last 24 hours. This is what "trending" means here. */
+  todayMicro: number;
   markets: TrendingMarket[];
 }
 
@@ -101,6 +103,8 @@ export interface TrendingRawEvent {
   eventId?: unknown;
   metadata?: { title?: unknown; imageUrl?: unknown } | null;
   volumeUsd?: unknown;
+  /** BK-36: the volume traded today. The endpoint's own sort is ignored, so this is what we sort on. */
+  volume24hr?: unknown;
   markets?: TrendingRawMarket[] | null;
 }
 
@@ -218,6 +222,7 @@ export function buildTrendingEvents(
     const eventId = typeof raw.eventId === "string" ? raw.eventId.trim() : "";
     const title = typeof raw.metadata?.title === "string" ? raw.metadata.title.trim() : "";
     const volumeMicro = Number(raw.volumeUsd);
+    const todayMicro = Number(raw.volume24hr);
     if (!eventId || !title) continue;
     if (!Number.isFinite(volumeMicro) || volumeMicro <= 0) continue;
     events.push({
@@ -226,13 +231,23 @@ export function buildTrendingEvents(
         title,
         imageUrl: typeof raw.metadata?.imageUrl === "string" && raw.metadata.imageUrl.trim() ? raw.metadata.imageUrl : null,
         volumeMicro,
+        todayMicro: Number.isFinite(todayMicro) && todayMicro > 0 ? todayMicro : 0,
         markets: [],
       },
       rawMarkets: raw.markets ?? [],
     });
   }
 
-  events.sort((left, right) => right.event.volumeMicro - left.event.volumeMicro);
+  /**
+   * BK-36: busiest today, not biggest ever. Measured 2026-12-08: the endpoint ignores `sortBy`
+   * (volume and volume24hr return byte-identical lists), so asking it to sort was never going to
+   * work; `volume24hr` is in the payload, so the sort happens here instead. Lifetime volume is the
+   * tie-break, which only matters for an event that has traded nothing today.
+   */
+  events.sort(
+    (left, right) =>
+      right.event.todayMicro - left.event.todayMicro || right.event.volumeMicro - left.event.volumeMicro,
+  );
 
   const capped: TrendingEvent[] = [];
   let budget = TRENDING_MARKETS_CAP;
@@ -298,7 +313,12 @@ export function trendingFailureReason(error: unknown): TrendingEmptyReason {
 
 const readTrending = createCachedRead<TrendingTab>(async () => {
   const body = await jupGet<{ data?: TrendingRawEvent[] }>(
-    "/prediction/v1/events?includeMarkets=true&filter=trending&sortBy=volume&sortDirection=desc&limit=10",
+    // BK-36: fifty events as candidates, then this file sorts them by today's volume. `sortBy` is
+    // ignored upstream (measured: `volume` and `volume24hr` return the same list), and a ten-event
+    // window was too small to find today's busiest: the ten biggest books by lifetime volume are
+    // not the ten busiest today. The payload is cached for fifteen minutes, so the larger page
+    // costs one heavier request every quarter hour, not one per visitor.
+    "/prediction/v1/events?includeMarkets=true&filter=trending&sortBy=volume24hr&sortDirection=desc&limit=50",
   );
   const rawEvents = body.data ?? [];
   const nowMs = Date.now();

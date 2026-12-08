@@ -1,0 +1,66 @@
+---
+id: BK-36
+title: "Trending ranks the wrong column, traders ranks size instead of skill, and the tape stops at twenty"
+requirements: [R-FR-5, R-QUAL-1, R-DIST-1]
+state: OPEN
+owner: Muse
+estimate: 0.5d
+blocked_by: []
+gate: G3
+---
+
+# BK-36 — Three orderings that were telling the wrong story
+
+## 1. Trending ranked lifetime volume
+
+The request asked for `sortBy=volume`, so "trending" meant "the biggest books of all time":
+Bitcoin in 2026, the French election, Satoshi moving coins, every day, unchanged.
+
+Measured 2026-12-08: the endpoint **ignores `sortBy` entirely**. `sortBy=volume` and
+`sortBy=volume24hr` returned byte-identical lists. The parameter was never doing anything.
+
+What the payload does carry is `volume24hr` per event, which the app threw away. Sorting on it
+locally gives today's busiest first: Fed Decision in December ($8.1M today) above Bitcoin 2026
+($1.6M today), where lifetime volume puts Bitcoin first ($115M vs $123M). The candidate window also
+rises from 10 events to 50, because ten is too small a pond to find today's busiest in.
+
+## 2. Traders ranked volume, and profit is not profit
+
+Ranked by lifetime volume, the tab's number one was a wallet with **one** settled bet.
+
+The obvious fix, rank by `realizedPnlUsd`, is a trap, and this is why the field was never parsed
+before. Of the hundred rows: **none is negative**, and three wallets with a zero win rate carry a
+positive figure, including one that got all nine of its bets wrong and still reads "+$12,705". It is
+a gross amount, not a signed result. Ranking "most profitable" with it would crown the biggest
+losers.
+
+So the ranking is the win rate the feed also reports, over a sample that means something:
+**at least 20 settled bets**, then sample size, then volume. 68% over 414 bets now beats 100% over
+one. Below the floor, a wallet is dropped rather than ranked; if nothing clears the floor the
+unfiltered list is ranked, so a quiet week does not blank the tab.
+
+## 3. The tape could not exceed twenty rows
+
+`/prediction/v1/trades` returns exactly twenty fills and **ignores every paging parameter**.
+Measured 2026-12-08: `limit`, `offset`, `cursor`, `page`, `skip`, `before`, `after` and
+`sortDirection` all returned the same twenty rows.
+
+So a longer tape is built from what the process has seen: each read is merged into a rolling window
+(cap 60, newest first, one row per trade id), and the routes serve 50 of it. A first visitor after a
+restart still begins at twenty and reaches fifty within a couple of polls, which is this endpoint's
+honest ceiling. The window needs no extra requests, so it costs nothing against the key's budget.
+
+## Acceptance
+
+- Seven tests: today's volume beats lifetime volume, an idle event falls back to lifetime, a one-bet
+  wallet does not outrank a long record, equal win rates break on sample size, a quiet leaderboard
+  still fills, the window dedupes and orders, the window caps and drops the oldest.
+- Live: Trending's first row changes from a lifetime giant to today's busiest; Traders' rank one has
+  a real sample behind it; the tape passes twenty rows.
+- Suite, typecheck, lint and build clean.
+
+## Found while building
+
+The test suite was leaving a store file in `/tmp` that hydrated into the next run and hid the cache
+miss `BK-24` asserts on. The test store path is now per-process, so a run cannot inherit another's
+facts.

@@ -50,13 +50,14 @@ interface StoreFile {
  * Where the facts live. Overridable so tests never touch the deployed file, and so a future
  * deploy can point it at a persistent volume without a code change.
  *
- * Under `node --test` the path moves to the OS temp directory: a test that resolves a market
- * would otherwise flush into the repository's own `.cache` on exit.
+ * Under `node --test` the path moves to the OS temp directory, one file per test process: a test
+ * that resolves a market would otherwise flush into the repository's own `.cache` on exit, and a
+ * leftover file would hydrate into the next run and hide the cache miss a test is asserting on.
  */
 export function marketStorePath(): string {
   const configured = process.env.BACKIT_MARKET_STORE;
   if (configured) return configured;
-  if (process.env.NODE_TEST_CONTEXT) return join(tmpdir(), "backit-market-facts.test.json");
+  if (process.env.NODE_TEST_CONTEXT) return join(tmpdir(), `backit-market-facts.${process.pid}.test.json`);
   return join(process.cwd(), ".cache", "market-facts.json");
 }
 

@@ -97,7 +97,7 @@ export async function getInitialFeedData(): Promise<{
   traders: TraderRow[];
 }> {
   const [tradesRes, trendingRes, tradersRes] = await Promise.allSettled([
-    getRecentTrades(20),
+    getRecentTrades(50),
     getTrendingTab(),
     getTopTraders(20),
   ]);
