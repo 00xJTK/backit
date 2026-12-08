@@ -3,9 +3,9 @@
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
 **Tickets:** 38  
-**OPEN:** 6  **BLOCKED:** 1  **PARKED:** 3  **DONE:** 25  **CUT:** 3  
+**OPEN:** 5  **BLOCKED:** 1  **PARKED:** 3  **DONE:** 26  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `ba30405`  
+**Code base:** `d68cfc5`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -44,7 +44,7 @@
 | BK-32 | DONE | 0.2d | G4 | R-FR-3 | A shared market link says MARKET CLOSED when Jupiter is only rate limited | — |
 | BK-33 | DONE | 0.1d | G3 | R-FR-5, R-DIST-1 | The tape buys the same facts six times a minute and runs out of budget mid-poll | — |
 | BK-34 | DONE | 0.1d | G3 | R-FR-5, R-DIST-1 | A visitor who lands on a short poll stares at bare rows for ten seconds | — |
-| BK-35 | OPEN | 0.5d | G3 | R-FR-5, R-DIST-1 | A restart still starts cold, and the rows it cannot buy stay bare for the tab's life | — |
+| BK-35 | DONE | 0.5d | G3 | R-FR-5, R-DIST-1 | A restart still starts cold, and the rows it cannot buy stay bare for the tab's life | — |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
 | BS-02 | DONE | - | - | — | DNS record backorfade.agoro.com.ng (Temi) | — |
 | BS-03 | CUT | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |
