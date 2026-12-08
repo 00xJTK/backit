@@ -153,11 +153,37 @@ const readFeed = createCachedRead(async () => {
 });
 
 /**
+ * BK-36: the feed hands back exactly twenty fills per read and ignores every paging parameter
+ * (measured 2026-12-08: `limit`, `offset`, `cursor`, `page`, `skip`, `before` and `after` all
+ * returned the same twenty rows). So a tape longer than twenty can only be built from what the
+ * process has already seen: each read is merged into a rolling window, and the window is what the
+ * routes serve. A first visitor after a restart still starts at twenty and reaches fifty within a
+ * couple of polls, which is the honest ceiling of this endpoint.
+ */
+export const TAPE_HISTORY_CAP = 60;
+
+/** Newest first, one row per trade id, capped. Pure so the merge can be proved without a clock. */
+export function mergeTradeHistory(
+  previous: readonly TradeRow[],
+  incoming: readonly TradeRow[],
+  cap: number = TAPE_HISTORY_CAP,
+): TradeRow[] {
+  const byId = new Map<string, TradeRow>();
+  for (const row of incoming) byId.set(row.id, row);
+  for (const row of previous) if (!byId.has(row.id)) byId.set(row.id, row);
+  return [...byId.values()]
+    .sort((left, right) => Date.parse(right.timestamp) - Date.parse(left.timestamp) || (left.id < right.id ? 1 : -1))
+    .slice(0, cap);
+}
+
+let history: TradeRow[] = [];
+
+/**
  * The global feed, cached in-process for 10s so N visitors cost one upstream call, not N:
- * the API key is a 10 rps tier and the page must not be able to exhaust it. The feed returns
- * exactly 20 rows and ignores limit, offset and cursor, so `limit` only ever trims that page.
+ * the API key is a 10 rps tier and the page must not be able to exhaust it.
  */
 export async function getRecentTrades(limit = 20): Promise<TradeRow[]> {
   const rows = await readFeed();
-  return rows.slice(0, limit);
+  history = mergeTradeHistory(history, rows);
+  return history.slice(0, limit);
 }

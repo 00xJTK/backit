@@ -2,10 +2,10 @@
 
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
-**Tickets:** 38  
-**OPEN:** 5  **BLOCKED:** 1  **PARKED:** 3  **DONE:** 26  **CUT:** 3  
+**Tickets:** 39  
+**OPEN:** 6  **BLOCKED:** 1  **PARKED:** 3  **DONE:** 26  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `7e72853`  
+**Code base:** `56ea1f0`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -45,6 +45,7 @@
 | BK-33 | DONE | 0.1d | G3 | R-FR-5, R-DIST-1 | The tape buys the same facts six times a minute and runs out of budget mid-poll | — |
 | BK-34 | DONE | 0.1d | G3 | R-FR-5, R-DIST-1 | A visitor who lands on a short poll stares at bare rows for ten seconds | — |
 | BK-35 | DONE | 0.5d | G3 | R-FR-5, R-DIST-1 | A restart still starts cold, and the rows it cannot buy stay bare for the tab's life | — |
+| BK-36 | OPEN | 0.5d | G3 | R-FR-5, R-QUAL-1, R-DIST-1 | Trending ranks the wrong column, traders ranks size instead of skill, and the tape stops at twenty | — |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
 | BS-02 | DONE | - | - | — | DNS record backorfade.agoro.com.ng (Temi) | — |
 | BS-03 | CUT | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |

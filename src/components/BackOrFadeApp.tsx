@@ -406,7 +406,10 @@ export function BackOrFadeApp({
             {(
               [
                 ["live", "Live Tape"],
-                ["trending", "Trending"],
+                // BK-36: the tab ranks on the last 24 hours of volume, because the endpoint ignores
+                // its own sort parameter and ranking on lifetime volume showed the biggest books ever.
+                ["trending", "Trending 24h"],
+                // BK-36: ranked by win rate over at least twenty settled bets, not by volume.
                 ["traders", "Top Traders"],
                 ["bets", "My Positions"],
               ] as const
@@ -628,8 +631,10 @@ export function BackOrFadeApp({
                           </span>
                         </div>
                         <div className="text-xs font-mono text-ink-muted tabular-nums">
-                          Vol <strong className="text-ink">${Math.round(tr.totalVolumeUsd).toLocaleString("en-US")}</strong> ·{" "}
-                          {tr.predictionsCount} bets
+                          {tr.predictionsCount} bets ·{" "}
+                          <strong className="text-ink">
+                            {tr.correctPredictions}W {tr.wrongPredictions}L
+                          </strong>
                         </div>
                       </div>
 

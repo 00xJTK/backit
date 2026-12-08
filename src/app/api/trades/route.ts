@@ -13,7 +13,7 @@ import { getRecentTrades } from "@/lib/tape";
  */
 export async function GET() {
   try {
-    const rows = await getRecentTrades(20);
+    const rows = await getRecentTrades(50);
     const meta = await resolveMarketMeta(rows.map((row) => row.marketId));
     return NextResponse.json(
       { rows: attachMarketMeta(rows, meta), fetchedAt: new Date().toISOString() },
