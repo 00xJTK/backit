@@ -27,6 +27,22 @@ behind a cloudflared tunnel, which proves everything except a stable domain in t
 - `dial.to/developer` reports zero CORS and zero schema errors for the action URL, screenshot in `docs/EVIDENCE.md`.
 - `curl -s <bad market>` returns 400 JSON, and no HTML error page exists on any action route.
 
+## Status 2026-12-08 12:45 — the action payload is valid; the inspector itself is blocked from this box
+
+Run against `https://backorfade.agoro.com.ng`, pinned to the box's public IP:
+
+- `GET /api/actions/predict/POLY-3215008` → 200 with `type, icon, title, description, label, links`.
+- `icon` is absolute and https, and fetching it returns `200 image/png` — so a Blink client has a
+  real image, not a broken relative path.
+- Five actions, each with a label and an href: Buy YES $5, Buy YES $25, Buy NO $5, Buy NO $25, Custom.
+- `X-Action-Version: 2.1.3`, `access-control-allow-origin: *`.
+
+`dial.to/developer` itself refuses this box: Cloudflare returns "Sorry, you have been blocked" with
+Ray ID `a66dc95d6b6cbb92` before the inspector loads. So the last item on this ticket is thirty
+seconds of a normal browser, not work: open
+`https://dial.to/developer?url=https%3A%2F%2Fbackorfade.agoro.com.ng%2Fapi%2Factions%2Fpredict%2FPOLY-3215008&cluster=mainnet-beta`
+and read the error count.
+
 ## Correction 2026-12-08 11:25 — my 11:10 correction was wrong, and it was wrong twice
 
 I tested `backit.agoro.com.ng`, the old name from the brand rename map. The live name is
