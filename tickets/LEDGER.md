@@ -2,10 +2,10 @@
 
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
-**Tickets:** 35  
-**OPEN:** 6  **BLOCKED:** 1  **PARKED:** 3  **DONE:** 22  **CUT:** 3  
+**Tickets:** 36  
+**OPEN:** 5  **BLOCKED:** 1  **PARKED:** 3  **DONE:** 24  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `c0037b7`  
+**Code base:** `f92ea9a`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -38,10 +38,11 @@
 | BK-26 | DONE | 0.2d | G3 | R-FR-5 | A strike is a target: label it, never float it | — |
 | BK-27 | DONE | 0.1d | G3 | R-QUAL-1 | Delete the trending module nothing imports | — |
 | BK-28 | DONE | 0.2d | G3 | R-FR-5, R-QUAL-1 | The live tape shows fills from markets that are already closed | — |
-| BK-29 | OPEN | 0.3d | G3 | R-FR-5, R-QUAL-3 | A row does not say enough for a stranger to understand the bet | — |
+| BK-29 | DONE | 0.3d | G3 | R-FR-5, R-QUAL-3 | A row does not say enough for a stranger to understand the bet | — |
 | BK-30 | DONE | 0.3d | G3 | R-FR-5, R-QUAL-1 | Trending shows one board and prices of 0.1c and 100c | — |
 | BK-31 | DONE | 0.05d | G5 | R-QUAL-2 | The public link serves a build that no longer exists on disk | — |
 | BK-32 | DONE | 0.2d | G4 | R-FR-3 | A shared market link says MARKET CLOSED when Jupiter is only rate limited | — |
+| BK-33 | DONE | 0.1d | G3 | R-FR-5, R-DIST-1 | The tape buys the same facts six times a minute and runs out of budget mid-poll | — |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
 | BS-02 | DONE | - | - | — | DNS record backorfade.agoro.com.ng (Temi) | — |
 | BS-03 | CUT | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |
