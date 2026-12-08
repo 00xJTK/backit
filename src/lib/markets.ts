@@ -20,6 +20,7 @@
 
 import { createCachedRead } from "./feed-cache.ts";
 import { JupiterError, jupGet } from "./jupiter.ts";
+import { loadStoredFacts, requestStoreSave } from "./market-store.ts";
 
 export interface MarketMeta {
   /** Unix seconds, exactly as Jupiter reports it. Never milliseconds. */
@@ -231,6 +232,29 @@ interface CachedFacts extends MarketFacts {
 const factsById = new Map<string, CachedFacts>();
 const inFlightById = new Map<string, Promise<MarketFacts | null>>();
 
+/**
+ * BK-35: facts read by the previous process, still inside the freshness window. Loaded once, on
+ * the first read that needs them, so a restart does not begin with an empty map. Anything the
+ * file offers that is older than `MARKET_META_TTL_MS` was already dropped by the loader.
+ */
+let hydrated = false;
+function hydrateFactsOnce(): void {
+  if (hydrated) return;
+  hydrated = true;
+  for (const [marketId, facts] of loadStoredFacts(MARKET_META_TTL_MS)) {
+    if (!factsById.has(marketId)) factsById.set(marketId, facts);
+  }
+}
+
+/**
+ * Remember facts and schedule a disk write. Every path that learns something new about a market
+ * goes through here, so what is saved is exactly what the process knows.
+ */
+function rememberFacts(marketId: string, facts: MarketFacts, at: number = Date.now()): void {
+  factsById.set(marketId, { ...facts, at });
+  requestStoreSave(() => factsById);
+}
+
 function metaOf(facts: MarketFacts, nowMs: number): MarketMeta {
   return {
     ...pickDetail(facts),
@@ -320,7 +344,7 @@ async function lookupMarket(marketId: string, nowMs: number): Promise<MarketMeta
   try {
     const facts = await request;
     if (!facts) return UNRESOLVED_MARKET;
-    factsById.set(marketId, { ...facts, at: Date.now() });
+    rememberFacts(marketId, facts);
     return metaOf(facts, nowMs);
   } finally {
     inFlightById.delete(marketId);
@@ -362,6 +386,9 @@ export async function resolveMarketMeta(ids: readonly string[], nowMs: number = 
   const resolved = new Map<string, MarketMeta>();
   if (unique.length === 0) return resolved;
 
+  // BK-35: whatever the previous process already paid for, before the first lookup of this one.
+  hydrateFactsOnce();
+
   let bulk = new Map<string, BulkIndex>();
   try {
     bulk = await readBulkMarkets();
@@ -374,6 +401,9 @@ export async function resolveMarketMeta(ids: readonly string[], nowMs: number = 
   for (const marketId of unique) {
     const hit = bulk.get(marketId);
     if (hit) {
+      // The bulk page is the cheap source, so a hit is worth keeping: it goes to the same store
+      // the per-id lookups use, at the moment it was actually read rather than on every poll.
+      if (!freshFacts(marketId)) rememberFacts(marketId, hit);
       resolved.set(marketId, {
         ...pickDetail(hit),
         closeTime: hit.closeTime,
