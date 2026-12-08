@@ -3,9 +3,9 @@
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
 **Tickets:** 45  
-**OPEN:** 11  **PARKED:** 3  **DONE:** 28  **CUT:** 3  
+**OPEN:** 10  **PARKED:** 3  **DONE:** 29  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `88b0cb8`  
+**Code base:** `8a1296d`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -48,7 +48,7 @@
 | BK-36 | DONE | 0.5d | G3 | R-FR-5, R-QUAL-1, R-DIST-1 | Trending ranks the wrong column, traders ranks size instead of skill, and the tape stops at twenty | — |
 | BK-37 | DONE | 0.1d | G3 | R-FR-1, R-QUAL-2 | A throttled Jupiter key reaches the buyer as a 400 saying too many requests | — |
 | BK-38 | OPEN | 0.3d | G3 | R-FR-2, R-FR-5 | A position you can leave: sell what you hold from My Positions | — |
-| BK-39 | OPEN | 0.1d | G3 | R-DIST-2, R-QUAL-2 | Every share preview carries a localhost image address | — |
+| BK-39 | DONE | 0.1d | G3 | R-DIST-2, R-QUAL-2 | Every share preview carries a localhost image address | — |
 | BK-40 | OPEN | 0.1d | G3 | R-QUAL-2 | A market that does not exist answers 200 | — |
 | BK-41 | OPEN | 0.25d | G4 | R-FR-5, R-DIST-2 | The shared market page offers a connect prompt and no trade | BK-38 |
 | BK-42 | OPEN | 0.1d | G3 | R-QUAL-2 | The market page sat on a loading line once, making no requests | — |
