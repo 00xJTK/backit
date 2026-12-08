@@ -82,6 +82,10 @@ Live, from the running service:
   Bitcoin first and the tab barely moved day to day.
 - Traders, first four: **92.9% over 280 bets**, 77.2% over 618, 73.3% over 30, 72.0% over 25. Before
   the change, rank one was a wallet with one bet and a 100% win rate.
+**Decision, Temi 2026-12-08:** the tape stays live-only. Closed fills are not shown greyed at the
+bottom. A shorter list of bets you can still act on beats a longer list of history. The tape count
+therefore reflects live markets, not the window size, and that is the intended state.
+
 - Tape window: 20 → 21 → 22 rows across two and a half minutes, which is the merge working. The tape
   itself showed 8 rows because only 8 of those 22 fills were on markets still open; the rest are
   dropped by design (BK-28). **Two new fills in two and a half minutes** is how quiet the feed was,
