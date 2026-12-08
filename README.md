@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Back or Fade
 
-## Getting Started
+A watch-and-act app for Jupiter Prediction markets. It shows what real traders are doing on Solana
+right now, and lets you take the same side, or the other side, in one tap and one wallet signature.
 
-First, run the development server:
+Live demo: <https://wrote-represents-spencer-principle.trycloudflare.com> (a temporary tunnel in front
+of this build; if it is down, three commands below bring it up locally).
+
+## What it does
+
+- **The tape.** A live strip of real prediction trades read from Jupiter's prediction API: who backed
+  what, at what price, for how much, in which market, and when that market closes.
+- **Back or fade.** Every row has two buttons. Back repeats the trade you are looking at; fade takes
+  the opposite side. Both build a transaction you sign yourself. The app never holds a key.
+- **A market you can explain.** Each row opens `/b/predict/<id>`: close time, the resolution rules as
+  Jupiter publishes them, volume, outcomes, and a link to the same market on jup.ag.
+- **Share as an Action.** `/b/predict/<id>` is also a Solana Action, so the same link carries a share
+  card and can be signed from a Blink client without this app open.
+- **Trending and traders.** Events ranked by volume with their markets expanded, and the wallets whose
+  fills appear on the tape.
+- **Positions.** What a wallet currently holds, read from chain.
+
+## Run it
+
+Node 20 or newer, and a Jupiter API key from `api.jup.ag`. The free tier is enough.
 
 ```bash
+cp .env.example .env.local     # then fill in the values below
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | What it is |
+| --- | --- |
+| `NEXT_PUBLIC_SOLANA_RPC_URL` | Mainnet RPC endpoint. Any provider works. |
+| `NEXT_PUBLIC_APP_URL` | Public origin, used for share cards and Action metadata. |
+| `JUPITER_API_KEY` | Server-side only. Reads go through this app's own routes, never from the browser. |
+| `BACKIT_MARKET_STORE` | Optional. Where resolved market facts are cached. Default `.cache/market-facts.json`. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test                      # 114 tests on node --test, no network, no browser
+npm run lint
+npm run build && npm start
+```
 
-## Learn More
+## Endpoints
 
-To learn more about Next.js, take a look at the following resources:
+| Route | Purpose |
+| --- | --- |
+| `GET /api/tape` | Recent prediction trades with each market's detail attached. |
+| `GET /api/trending` | Events by volume, markets expanded. |
+| `GET /api/traders` | The wallets behind the recent tape. |
+| `GET /api/positions` | Positions for a wallet. |
+| `POST /api/mirror/order` | Builds the unsigned transaction for a Back or Fade. Nothing is sent on your behalf. |
+| `GET /actions.json` | Solana Actions map. |
+| `GET,POST /api/actions/predict/[marketId]` | The Action behind a market link. |
+| `GET,POST /api/actions/perp/[symbol]` | The Action behind a perps card. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## What works, and what does not
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+A demo that hides its edges is not worth reading.
 
-## Deploy on Vercel
+- **Works:** the tape, market pages, trending, traders, positions, and Back or Fade building a real
+  transaction you sign. Every market page was checked against live Jupiter data.
+- **X unfurling is not enabled.** The share card renders, but making X unfurl a Blink from a post
+  needs approval from Dialect, which is not ours to grant. Until that lands, shares work as plain
+  links and on clients that already read Actions.
+- **Perps are price-only.** Pushing a perps order needs an order API Jupiter does not publish, so the
+  perps card shows a live price and links to jup.ag to trade. That ticket was closed rather than
+  faked: `tickets/BK-07_perps-execution-closed-because-jupiter-publishes-no-order-api.md`.
+- **Sports lines appear only on sports markets.** Crypto Up/Down windows carry no line, so that field
+  is empty there by design.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## The rate limit, in one paragraph
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Jupiter's prediction API allows 10 requests per 10 seconds per key. The tape asks about the same
+markets repeatedly, so this app caches each market's facts for fifteen minutes, keeps that cache on
+disk so a restart does not start cold, warms it once at boot, and asks again after 2.5 seconds when a
+poll comes back with rows it could not fill. That is what keeps the first screen full on one free key
+with no extra bill. The measurements live in `EVIDENCE.md` and in `tickets/BK-33`, `BK-34`, `BK-35`.
+
+## Where the thinking is
+
+- `EVIDENCE.md` — numbers measured on the live app, not intentions.
+- `tickets/` — one file per piece of work, including the ones that were cut and why.
+- `docs/REQUIREMENTS.md` — what this project promised itself, and what it refused to ship without.
+- `docs/BRAND.md` — the paper-zine look and the rules it follows.
+
+## Stack
+
+Next.js 16 (App Router), React 19, Tailwind 4. Signing through `@solana/wallet-adapter`, Blink metadata
+through `@solana/actions`, share cards through `@vercel/og`. Tests use Node's built-in runner, so the
+suite runs without a browser and without network.
