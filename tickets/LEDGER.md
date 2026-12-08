@@ -2,10 +2,10 @@
 
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
-**Tickets:** 40  
-**OPEN:** 6  **PARKED:** 3  **DONE:** 28  **CUT:** 3  
+**Tickets:** 41  
+**OPEN:** 7  **PARKED:** 3  **DONE:** 28  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `14a3f01`  
+**Code base:** `c1a9e00`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -47,6 +47,7 @@
 | BK-35 | DONE | 0.5d | G3 | R-FR-5, R-DIST-1 | A restart still starts cold, and the rows it cannot buy stay bare for the tab's life | — |
 | BK-36 | DONE | 0.5d | G3 | R-FR-5, R-QUAL-1, R-DIST-1 | Trending ranks the wrong column, traders ranks size instead of skill, and the tape stops at twenty | — |
 | BK-37 | DONE | 0.1d | G3 | R-FR-1, R-QUAL-2 | A throttled Jupiter key reaches the buyer as a 400 saying too many requests | — |
+| BK-38 | OPEN | 0.3d | G3 | R-FR-2, R-FR-5 | A position you can leave: sell what you hold from My Positions | — |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
 | BS-02 | DONE | - | - | — | DNS record backorfade.agoro.com.ng (Temi) | — |
 | BS-03 | CUT | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |
