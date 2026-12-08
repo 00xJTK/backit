@@ -226,10 +226,6 @@ export function PredictTradeClient({
                   </ul>
                 )}
               </div>
-            ) : !mounted ? (
-              <div className="zine-card rounded-xl p-4 text-sm font-mono text-ink-muted">
-                Checking wallet availability…
-              </div>
             ) : noWalletDetected ? (
               <div className="zine-card rounded-xl p-5 space-y-4">
                 <div>
@@ -265,6 +261,14 @@ export function PredictTradeClient({
                   Connect Solflare or Phantom to back YES or NO in one tap.
                 </p>
                 <WalletMultiButton />
+                {/* BK-42: with the client bundle blocked this is all a visitor gets, so it must be
+                    a sentence, not a spinner or a second loading line. */}
+                <noscript>
+                  <p className="text-xs font-mono text-ink-muted leading-relaxed">
+                    JavaScript is off in this browser, so the wallet controls cannot open. The prices
+                    and rules above are the server&apos;s read of this market, not a live quote.
+                  </p>
+                </noscript>
               </div>
             ) : (
               <div className="space-y-4">
