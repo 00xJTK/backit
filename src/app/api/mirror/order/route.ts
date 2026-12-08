@@ -1,4 +1,5 @@
 import { buildOrderPayload, parseMirrorRequest } from "@/lib/mirror";
+import { isThrottled, THROTTLED_MESSAGE } from "@/lib/jupiter-error";
 
 /**
  * POST /api/mirror/order — builds one Jupiter prediction order for one wallet.
@@ -72,9 +73,13 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   if (!response.ok) {
-    const upstream = asString(result?.message) ?? `Jupiter could not build that order (${response.status}).`;
+    const upstream = asString(result?.message);
+    // BK-37: a throttled gateway is a 400 with a rate-limit body. It is not the caller's fault and
+    // it is not "too many requests" from this app, so it must read as busy, not as a client error.
+    if (isThrottled(response.status, upstream)) return fail(THROTTLED_MESSAGE, 503);
+    const message = upstream ?? `Jupiter could not build that order (${response.status}).`;
     // A 4xx from Jupiter is about this wallet or market (no USDC, market closed): the caller can act on it.
-    return fail(upstream, response.status >= 400 && response.status < 500 ? 400 : 502);
+    return fail(message, response.status >= 400 && response.status < 500 ? 400 : 502);
   }
 
   const transaction = asString(result?.transaction);
