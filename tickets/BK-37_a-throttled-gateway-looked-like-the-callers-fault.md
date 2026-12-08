@@ -36,3 +36,14 @@ body**, since that is what a Blink client can render.
 - `GET /api/actions/predict/<id>` while throttled returns a JSON body, never an empty one.
 - A genuine client error ("Insufficient USDC balance") still comes back as a client error.
 - Three tests on the classification, including that a non-throttle 400 stays one.
+
+## Delivered 2026-12-08
+
+Deployed `bd3fc94`. Gates: 124 tests pass, `tsc` clean, `eslint` silent, build exit 0.
+
+The throttle had cleared by the time it shipped, so the 503 path was not re-seen live; the
+classification is covered by the three tests instead. What the live service did show once it had a
+clear budget: `POST /api/mirror/order` built a real unsigned transaction for three liquid markets
+(POLY-3215008, POLY-1339768, POLY-701503), 200, 1148 characters of base64 each. An illiquid market
+answered 400 "Not enough shares available right now. Try again later." — a genuine client error,
+correctly left as one.

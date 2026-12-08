@@ -3,9 +3,9 @@
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
 **Tickets:** 40  
-**OPEN:** 5  **BLOCKED:** 1  **PARKED:** 3  **DONE:** 28  **CUT:** 3  
+**OPEN:** 6  **PARKED:** 3  **DONE:** 28  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `53a9700`  
+**Code base:** `bd3fc94`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -13,7 +13,7 @@
 | BK-01 | DONE | 0.1d | G1 | R-FR-1 | Gate 1: prove Jupiter answers from this box | — |
 | BK-02 | DONE | 0.3d | G1 | R-FR-1, R-FR-2, R-QUAL-2 | Scaffold, shared CORS, actions.json, prediction GET | — |
 | BK-03 | OPEN | 0.5d | G2 | R-FR-1, R-QUAL-3 | One real mainnet prediction trade, signed and linked | — |
-| BK-04 | BLOCKED | 0.5d | G2 | R-FR-2, R-FR-3 | HTTPS, then zero errors in the Dialect inspector | — |
+| BK-04 | OPEN | 0.5d | G2 | R-FR-2, R-FR-3 | HTTPS, then zero errors in the Dialect inspector | — |
 | BK-05 | DONE | 0.5d | G3 | R-FR-4, R-QUAL-1 | OG cards that survive a dead market | — |
 | BK-06 | DONE | 0.5d | G3 | R-FR-1, R-QUAL-1 | Perps surface: a real price, and a link that actually trades | — |
 | BK-07 | CUT | 0.4d | G3 | R-FR-1 | Perps execution: closed, because Jupiter publishes no order API | — |
@@ -21,7 +21,7 @@
 | BK-09 | DONE | 0.6d | G4 | R-FR-3, R-SEC-2 | The fallback page that signs outside X | — |
 | BK-10 | PARKED | 0.5d | G4 | R-FR-1, R-FR-3 | Positions and one-click claim | BK-03 |
 | BK-11 | PARKED | 0.3d | G4 | R-QUAL-3, R-FR-4 | A static strip of real trades, no database | BK-03 |
-| BK-12 | OPEN | 0.6d | G5 | R-DIST-1, R-QUAL-3 | Submission pack, by 16:00 ET Tuesday | BK-04 |
+| BK-12 | OPEN | 0.6d | G5 | R-DIST-1, R-QUAL-3 | Submission pack, by 16:00 ET Tuesday | — |
 | BK-13 | DONE | 0.6d | G3 | R-FR-5, R-FR-3, R-QUAL-1 | Tape shell: three tabs, one row, a buffer that holds | — |
 | BK-14 | DONE | 0.5d | G3 | R-FR-1, R-FR-5, R-QUAL-1 | Mirror: one tap from a row to a signed position | BK-03 |
 | BK-15 | DONE | 0.3d | G4 | R-FR-4, R-FR-3 | Share a row: card plus /b/ link plus the Action behind it | BK-05 |
