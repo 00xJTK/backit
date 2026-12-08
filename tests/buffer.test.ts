@@ -4,11 +4,16 @@ import { test } from "node:test";
 import {
   BUFFER_CAP,
   MIN_FILTER_MICRO,
+  TAPE_POLL_MS,
+  TAPE_SHORT_POLL_MS,
+  TAPE_SHORT_RETRIES,
   clockTime,
   filterByMinAmount,
   mergeTrades,
+  nextPollDelayMs,
   parseTradeRows,
   relativeTime,
+  rowsNeedDetail,
 } from "../src/lib/buffer.ts";
 import { formatCents, formatUsd, toIsoTimestamp, type TradeRow } from "../src/lib/tape.ts";
 
@@ -158,4 +163,24 @@ test("timestamps: unix seconds from the feed become ISO, and ISO stays ISO", () 
   assert.equal(toIsoTimestamp("1796423648"), new Date(1_796_423_648_000).toISOString());
   assert.equal(toIsoTimestamp("2026-12-04T10:00:00.000Z"), "2026-12-04T10:00:00.000Z");
   assert.equal(toIsoTimestamp(null).endsWith("Z"), true);
+});
+
+/**
+ * BK-34. The tape poll repeats sooner when the server could not resolve every row, because an
+ * unresolved row prints a bare title and the next steady beat is ten seconds of that.
+ */
+test("BK-34: a poll with any unresolved row is short, one fully resolved poll is not", () => {
+  assert.equal(rowsNeedDetail([]), false, "an empty feed is not a reason to poll faster");
+  assert.equal(rowsNeedDetail([{ closeTime: 1_796_715_900 }, { closeTime: 1_796_715_901 }]), false);
+  assert.equal(rowsNeedDetail([{ closeTime: 1_796_715_900 }, { closeTime: null }]), true);
+  assert.equal(rowsNeedDetail([{ closeTime: undefined }]), true, "a row without the field has not resolved");
+  assert.equal(rowsNeedDetail([{ closeTime: 0 }]), false, "a close time of zero is still a resolved market");
+});
+
+test("BK-34: the fast beat is used at most twice, then the steady beat returns", () => {
+  assert.equal(nextPollDelayMs(false, 0), TAPE_POLL_MS);
+  assert.equal(nextPollDelayMs(true, 1), TAPE_SHORT_POLL_MS);
+  assert.equal(nextPollDelayMs(true, TAPE_SHORT_RETRIES), TAPE_SHORT_POLL_MS);
+  assert.equal(nextPollDelayMs(true, TAPE_SHORT_RETRIES + 1), TAPE_POLL_MS, "a feed that stays short must not spin");
+  assert.equal(TAPE_SHORT_POLL_MS < TAPE_POLL_MS, true);
 });

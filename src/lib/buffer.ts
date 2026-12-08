@@ -64,6 +64,34 @@ export function filterByMinAmount(rows: readonly TradeRow[], minMicro: number = 
   return rows.filter((row) => row.amountUsd >= minMicro);
 }
 
+/** The tape's steady poll beat. */
+export const TAPE_POLL_MS = 10_000;
+/** BK-34: the fast beat used while a poll is still missing detail for some of its rows. */
+export const TAPE_SHORT_POLL_MS = 2_500;
+/** Consecutive fast beats allowed before falling back to the steady one. */
+export const TAPE_SHORT_RETRIES = 2;
+
+/**
+ * BK-34: true when a poll carries a row whose market did not resolve.
+ *
+ * A resolved market always has a close time and an unresolved one never does: BK-29 fills the
+ * rest of the detail (line, rules, volume) from the same lookup, so `closeTime` is the single
+ * honest tell. Such a row prints its title and nothing else until a later poll buys the lookup,
+ * which on a busy feed is up to a whole steady beat away.
+ */
+export function rowsNeedDetail(rows: readonly Pick<TradeRow, "closeTime">[]): boolean {
+  return rows.some((row) => row.closeTime === null || row.closeTime === undefined);
+}
+
+/**
+ * The delay before the next poll. Two fast beats when the last poll came back short, then the
+ * steady beat: the server resolves the remainder from its own cache on the next read, so one
+ * fast retry usually fills the rows, and a feed that stays short must not spin the key.
+ */
+export function nextPollDelayMs(short: boolean, retriesSoFar: number): number {
+  return short && retriesSoFar <= TAPE_SHORT_RETRIES ? TAPE_SHORT_POLL_MS : TAPE_POLL_MS;
+}
+
 function pad(value: number): string {
   return value.toString().padStart(2, "0");
 }

@@ -15,7 +15,7 @@ import {
 } from "@/components/ZineTapeRow";
 import { WalletPopover } from "@/components/WalletPopover";
 import { ExternalLinkIcon, ShareIcon, SortIcon, WalletIcon } from "@/components/ZineIcons";
-import { liveTrades, mergeTrades } from "@/lib/buffer";
+import { liveTrades, mergeTrades, nextPollDelayMs, rowsNeedDetail, TAPE_POLL_MS } from "@/lib/buffer";
 import type { OpenPosition, TraderRow, TrendingMarket, UserBetRecord } from "@/lib/feed";
 import { closeLabel, strikeLabel } from "@/lib/labels";
 import { formatCents, formatUsd, microToCents, shortWallet, type TradeRow } from "@/lib/tape";
@@ -35,7 +35,6 @@ interface BackOrFadeAppProps {
   initialNow: number;
 }
 
-const POLL_MS = 10_000;
 const HISTORY_PREFIX = "backorfade_receipts_v1:";
 const DISPLAY_NAME_KEY = "backorfade_display_name_v1";
 
@@ -119,35 +118,59 @@ export function BackOrFadeApp({
     return () => clearInterval(timer);
   }, []);
 
-  // 10s rolling buffer poll
+  // BK-34: the tape poll. A steady 10s beat, except right after a poll that came back with rows
+  // whose market did not resolve: those rows print a bare title, and waiting a whole beat to fill
+  // them is the difference between a thin first screen and a full one. The delay decision lives in
+  // `nextPollDelayMs` (pure, tested); this effect only owns the timer and one fetch at a time.
   useEffect(() => {
     let active = true;
-    const timer = setInterval(async () => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let retries = 0;
+
+    function schedule(delayMs: number) {
+      if (!active) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        void poll();
+      }, delayMs);
+    }
+
+    async function poll() {
+      let short = false;
       try {
         const res = await fetch("/api/tape");
-        if (!res.ok || !active) return;
+        if (!res.ok || !active) {
+          schedule(TAPE_POLL_MS);
+          return;
+        }
         const body = (await res.json()) as { rows?: TradeRow[] };
         const incoming = body.rows ?? [];
         setNowMs(Date.now());
-        if (incoming.length === 0) return;
-
-        setTrades((prev) => {
-          const seen = new Set(prev.map((r) => r.id));
-          const fresh = incoming.filter((r) => !seen.has(r.id));
-          if (fresh.length === 0) return prev;
-          setNewIds(new Set(fresh.map((r) => r.id)));
-          // BK-28: the merge drops closed markets, so a market that closes while the tab is
-          // open leaves the Live tab on the next poll instead of ageing beside its own close.
-          return mergeTrades(prev, incoming);
-        });
+        short = rowsNeedDetail(incoming);
+        if (incoming.length > 0) {
+          setTrades((prev) => {
+            const seen = new Set(prev.map((r) => r.id));
+            const fresh = incoming.filter((r) => !seen.has(r.id));
+            if (fresh.length === 0) return prev;
+            setNewIds(new Set(fresh.map((r) => r.id)));
+            // BK-28: the merge drops closed markets, so a market that closes while the tab is
+            // open leaves the Live tab on the next poll instead of ageing beside its own close.
+            return mergeTrades(prev, incoming);
+          });
+        }
       } catch {
         // Keep current buffer on transient network hiccup
       }
-    }, POLL_MS);
+      if (!active) return;
+      retries = short ? retries + 1 : 0;
+      schedule(nextPollDelayMs(short, retries));
+    }
+
+    schedule(TAPE_POLL_MS);
 
     return () => {
       active = false;
-      clearInterval(timer);
+      if (timer) clearTimeout(timer);
     };
   }, []);
 
