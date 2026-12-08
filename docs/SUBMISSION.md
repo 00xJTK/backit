@@ -40,26 +40,33 @@ Back or Fade is a live tape of real trades on Jupiter Prediction markets, and a 
 or oppose them.
 
 Most prediction apps open with a search box and an empty screen. This one opens with what people are
-actually doing right now: a strip of real fills, each row naming the trader's market, the side they
-took, the price, the amount, and when that market closes. Every row has two buttons. Back repeats the
-trade in front of you. Fade takes the other side. Either way you get a transaction you sign yourself;
+doing right now: a strip of real fills, each row naming the market, the side taken, the price in
+cents, the amount, and when that market closes. Each open row has three controls: Back $5 repeats
+that trade, Fade $5 takes the other side, and Share copies a link to the market. The stake is yours
+to set, five dollars to two hundred and fifty. Either way you get a transaction you sign yourself;
 the app never holds a key and never sends anything on your behalf.
+
+A fill whose market has closed stays in the strip, marked and with its buttons disabled, so the tape
+shows history as well as the live pulse. It keeps up to fifty rows, and on a quiet night it may show
+fewer, because Jupiter returns twenty fills per read and closed markets age out of that window.
 
 The row is the entry point, not the end of it. Tapping one opens the market: the close time, the
 resolution rules exactly as Jupiter publishes them, the volume, the outcomes, and a link to the same
-market on jup.ag. That same page is a Solana Action, so the link carries a share card and can be
-signed from a Blink client without this app open. There are tabs for events ranked by volume, for the
-wallets whose fills appear on the tape, and for what a wallet currently holds.
+market on jup.ag. That page carries the same Back and Fade controls with the same stake choice, so a
+visitor arriving on a shared link can trade without going back to the tape.
 
-Sixty seconds with it: land on the tape, read a row, press Back, sign in your wallet. That is the
-whole loop, and it exists because the flow was built around a fact most demos hide, which is that
-Jupiter's prediction API gives one key ten requests per ten seconds. A naive tape asks eighteen
-questions every ten seconds, twice over budget, so half the rows come back bare. Two days went into
-making that honest instead of hiding it: market facts are cached for fifteen minutes, kept on disk so
-a restart does not start cold, warmed once at boot, and asked for again after two and a half seconds
-when a poll comes back short. The result is a first screen that is full and answers in about a tenth
-of a second on one free key, with no second bill. The measurements are in `EVIDENCE.md` in the repo,
-along with the polls that failed before it worked.
+That page is also a Solana Action, with a generated share card. Shares unfurl as plain links in X
+until Dialect approves the Blink, which is not ours to grant.
+
+Four tabs: Live Tape; Trending 24h, ranked by today's volume rather than lifetime; Top Traders,
+ranked by win rate over at least twenty settled bets, because Jupiter's profit field is never
+negative and ranking on it would crown the biggest losers; and My Positions, which reads a connected
+wallet's open positions from Jupiter, can sell one in full, and lists the receipts this browser
+stored for that wallet.
+
+Under that, one API key at ten requests per ten seconds. Market facts are cached for fifteen minutes,
+kept on disk so a restart does not start cold, warmed once at boot, and asked for again after two and
+a half seconds when a poll comes back short.
 
 What works: the tape, market pages with their rules and close times, trending, traders, positions,
 and Back or Fade building a real transaction for you to sign. It is also testable without you: the
