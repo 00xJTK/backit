@@ -63,7 +63,7 @@ along with the polls that failed before it worked.
 
 What works: the tape, market pages with their rules and close times, trending, traders, positions,
 and Back or Fade building a real transaction for you to sign. It is also testable without you: the
-whole suite runs on `npm test`, 127 tests, no network and no browser.
+whole suite runs on `npm test`, 148 tests, no network and no browser.
 
 What does not, and we would rather say so than let a judge find it: X does not unfurl Blink shares
 without an approval from Dialect that is not ours to grant, so shares are plain links for now. Perps
@@ -95,9 +95,9 @@ fifteen-minute cache, on disk, warmed at boot, with one quick re-ask when a poll
 The same discipline shows up in smaller places. A shared market link used to say MARKET CLOSED when
 Jupiter was only rate limiting, so a 429 is now named as a busy upstream. A row used to disappear the
 moment a market closed, so the tape now filters on close time rather than on a status field that goes
-stale. The test suite grew with every one of those: 114 tests, all offline.
+stale. The test suite grew with every one of those: 148 tests, all offline, no network and no browser.
 
-Where this goes next is written down rather than implied. Real signature capture in the demo, a
-persistent domain, and X unfurling once Dialect approves. The tickets in `tickets/` carry the ones
+Where this goes next is written down rather than implied. Real signature capture in the demo, and X
+unfurling once Dialect approves; the persistent domain and the disk-warmed cache are already done. The tickets in `tickets/` carry the ones
 that were cut, with the reason, because a project that only records what it shipped is not telling
 you very much.
