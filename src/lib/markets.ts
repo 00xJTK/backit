@@ -63,7 +63,17 @@ export const UNRESOLVED_MARKET: MarketMeta = Object.freeze({
 /** One request per id, so a cold tape costs at most this many extra calls in a read. */
 export const MARKET_LOOKUP_CAP = 24;
 export const MARKET_LOOKUP_TIMEOUT_MS = 8_000;
-export const MARKET_META_TTL_MS = 10_000;
+/**
+ * BK-33: how long a resolved market's facts are reused. It used to be 10 seconds, which is shorter
+ * than the poll and far shorter than the data's real churn. Measured 2026-12-08: the gateway allows
+ * 10 requests per 10s window (60 a minute), and the tape asks for 18 distinct markets every poll,
+ * so re-reading unchanged facts cost 108 calls a minute on its own. Ten polls over two minutes
+ * returned the identical 18 market ids every time, so that spend bought nothing new. A 15-minute
+ * window is far shorter than a market lives and far longer than a poll: the first read pays and the
+ * following polls hit memory. Only `pricing.volume` moves inside that window, so a row's volume can
+ * be up to fifteen minutes old; close time, open time, rules, line and outcomes do not move at all.
+ */
+export const MARKET_META_TTL_MS = 15 * 60_000;
 /**
  * Per-id lookups run one at a time, and the phase gives up after this long. Measured on the
  * shared key: six requests fired together come back 429, six sent in sequence come back 200.

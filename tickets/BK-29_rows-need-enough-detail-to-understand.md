@@ -2,7 +2,7 @@
 id: BK-29
 title: "A row does not say enough for a stranger to understand the bet"
 requirements: [R-FR-5, R-QUAL-3]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.3d
 blocked_by: []
@@ -53,4 +53,12 @@ signed spread and the missing-line case.
 The `/b/predict/<id>` bullet cannot be checked while the per-market call is rate limited: the page answers
 "BACK OR FADE · MARKET CLOSED / Market unavailable / [API Gateway] Too many requests". An upstream 429 is being
 presented as a closed market, which is a false claim about a live market and a defect in its own right. This
-ticket closes when the page shows the rules text on a minute the upstream is answering.
+This ticket closes when the page shows the rules text on a minute the upstream is answering.
+
+## Delivered 2026-12-08
+
+Rules text verified on all three shapes of market, and every row carries its market detail. Evidence
+in `EVIDENCE.md` (Steps 1–2), including the one defect the evidence exposed: a refusal discarded
+facts already read, so a row lost the line, volume and close time it had shown a second earlier.
+Fixed in `d0689ee`, proved red-then-green in `1ddee28`, merged with BK-33 as one build and one
+restart.
