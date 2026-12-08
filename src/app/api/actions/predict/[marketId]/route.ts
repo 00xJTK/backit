@@ -1,6 +1,7 @@
 import { actionError, json, optionsResponse } from "@/lib/cors";
 import { buildPredictionOrder, fetchMarket, JupiterError, tradingStatus } from "@/lib/jupiter";
 import { isSolanaAddress, parseUsd, priceCents, USDC_MINT, usdToMicro, MAX_USD, MIN_USD } from "@/lib/units";
+import { isThrottled, THROTTLED_MESSAGE } from "@/lib/jupiter-error";
 
 function baseUrl(req: Request): string {
   if (process.env.NEXT_PUBLIC_APP_URL) return process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
@@ -49,6 +50,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ marketId: strin
       },
     });
   } catch (error) {
+    // BK-37: a busy upstream is not a bad market, and it must still answer with a body.
+    if (error instanceof JupiterError && isThrottled(error.status, error.message)) {
+      return actionError(THROTTLED_MESSAGE, 400);
+    }
     if (error instanceof JupiterError) return actionError(error.message, 400);
     return actionError("Could not load this market. Try again.", 500);
   }
@@ -97,6 +102,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ marketId: stri
       message: `Backing $${amount} ${side.toUpperCase()} on "${market.title}". Track and claim at ${baseUrl(req)}/positions`,
     });
   } catch (error) {
+    if (error instanceof JupiterError && isThrottled(error.status, error.message)) {
+      return actionError(THROTTLED_MESSAGE, 400);
+    }
     if (error instanceof JupiterError) return actionError(error.message, 400);
     return actionError("Could not build this order. Try again.", 500);
   }
