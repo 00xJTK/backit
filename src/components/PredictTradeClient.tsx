@@ -1,18 +1,16 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletReadyState } from "@solana/wallet-adapter-base";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { InkCharacter } from "@/components/InkCharacter";
-import { SignDrawer } from "@/components/SignDrawer";
+import { MarketTradeBar } from "@/components/MarketTradeBar";
 import { useViewerTimeZone } from "@/components/useViewerTimeZone";
-import type { BetIntent } from "@/components/ZineTapeRow";
 import { clockTime } from "@/lib/buffer";
 import { FALLBACK_ZONE, closeLabel, strikeDetail, strikeHeadline, windowLabel } from "@/lib/labels";
 import { formatCents, formatUsd, shortWallet, type TradeRow } from "@/lib/tape";
-import { MAX_USD, MIN_USD } from "@/lib/units";
 
 export interface PredictTradeProps {
   marketId: string;
@@ -37,10 +35,6 @@ export interface PredictTradeProps {
   /** Server-provided epoch milliseconds; no render reads the wall clock. */
   now: number;
 }
-
-type TradeSide = "yes" | "no";
-
-const PRESET_AMOUNTS = [5, 25] as const;
 
 function shortAddress(address: string): string {
   return `${address.slice(0, 4)}…${address.slice(-4)}`;
@@ -73,9 +67,6 @@ export function PredictTradeClient({
   const mounted = useSyncExternalStore(noopSubscribe, getClientMounted, getServerMounted);
   const currentUrl = useSyncExternalStore(noopSubscribe, getClientHref, getServerHref);
   const timeZone = useViewerTimeZone() ?? FALLBACK_ZONE;
-  const [customAmount, setCustomAmount] = useState("10");
-  const [activeBet, setActiveBet] = useState<{ intent: BetIntent; stake: number } | null>(null);
-  const [boundsError, setBoundsError] = useState<string | null>(null);
 
   // One set of words for this market, on the row, here and on the card: a strike is a target,
   // and every time is either relative or carries a zone.
@@ -90,30 +81,6 @@ export function PredictTradeClient({
     (w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable,
   );
   const noWalletDetected = mounted && availableWallets.length === 0;
-
-  function openBetDrawer(side: TradeSide, amount: number) {
-    if (!Number.isFinite(amount) || amount < MIN_USD || amount > MAX_USD) {
-      setBoundsError(`Amount must be between $${MIN_USD} and $${MAX_USD} USDC.`);
-      return;
-    }
-    setBoundsError(null);
-    const priceUsd = (side === "yes" ? yesCents : noCents) * 10_000;
-    setActiveBet({
-      stake: Math.round(amount),
-      intent: {
-        marketId,
-        eventTitle: eventTitle ?? title,
-        marketTitle: title,
-        stance: side === "yes" ? "back" : "fade",
-        side,
-        priceUsd,
-      },
-    });
-  }
-
-  function handleCustomBuy(side: TradeSide) {
-    openBetDrawer(side, Number(customAmount));
-  }
 
   const encodedUrl = currentUrl ? encodeURIComponent(currentUrl) : "";
   const solflareBrowseUrl = encodedUrl ? `https://solflare.com/ul/v1/browse/${encodedUrl}?ref=${encodedUrl}` : "https://solflare.com/download";
@@ -314,70 +281,16 @@ export function PredictTradeClient({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  {PRESET_AMOUNTS.map((amt) => (
-                    <button
-                      key={`yes-${amt}`}
-                      type="button"
-                      onClick={() => openBetDrawer("yes", amt)}
-                      className="zine-btn rounded-xl bg-mint px-4 py-3 text-sm font-mono font-extrabold text-ink"
-                    >
-                      Back YES (${amt})
-                    </button>
-                  ))}
-                  {PRESET_AMOUNTS.map((amt) => (
-                    <button
-                      key={`no-${amt}`}
-                      type="button"
-                      onClick={() => openBetDrawer("no", amt)}
-                      className="zine-btn rounded-xl bg-coral px-4 py-3 text-sm font-mono font-extrabold text-white"
-                    >
-                      Fade NO (${amt})
-                    </button>
-                  ))}
-                </div>
-
-                <div className="zine-card rounded-xl p-3.5 space-y-2.5">
-                  <label htmlFor="custom-usd" className="block text-xs font-mono font-bold text-ink-muted">
-                    CUSTOM AMOUNT (${MIN_USD}–${MAX_USD} USDC)
-                  </label>
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      id="custom-usd"
-                      type="number"
-                      min={MIN_USD}
-                      max={MAX_USD}
-                      step="1"
-                      value={customAmount}
-                      onChange={(e) => setCustomAmount(e.target.value)}
-                      className="w-full sm:w-32 rounded-lg border-[1.5px] border-ink bg-paper px-3 py-2 text-sm font-mono font-bold text-ink focus:outline-none tabular-nums"
-                    />
-                    <div className="flex flex-1 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleCustomBuy("yes")}
-                        className="zine-btn flex-1 rounded-lg bg-mint-wash px-3 py-2 text-sm font-extrabold text-ink"
-                      >
-                        Back YES
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleCustomBuy("no")}
-                        className="zine-btn flex-1 rounded-lg bg-coral-wash px-3 py-2 text-sm font-extrabold text-coral"
-                      >
-                        Fade NO
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                <MarketTradeBar
+                  marketId={marketId}
+                  title={title}
+                  eventTitle={eventTitle ?? null}
+                  yesCents={yesCents}
+                  noCents={noCents}
+                />
               </div>
             )}
 
-            {boundsError && (
-              <div className="mt-4 rounded-xl border-[1.5px] border-ink bg-coral-wash p-3.5 text-xs font-mono font-bold text-coral">
-                {boundsError}
-              </div>
-            )}
           </div>
         </main>
 
@@ -396,15 +309,6 @@ export function PredictTradeClient({
           </div>
         </footer>
       </div>
-
-      {activeBet && (
-        <SignDrawer
-          bet={activeBet.intent}
-          initialStake={activeBet.stake}
-          usdcBalance={null}
-          onClose={() => setActiveBet(null)}
-        />
-      )}
     </div>
   );
 }
