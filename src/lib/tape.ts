@@ -182,8 +182,12 @@ let history: TradeRow[] = [];
  * The global feed, cached in-process for 10s so N visitors cost one upstream call, not N:
  * the API key is a 10 rps tier and the page must not be able to exhaust it.
  */
-export async function getRecentTrades(limit = 20): Promise<TradeRow[]> {
+/** The tape keeps this many fills and serves up to this many; the two are deliberately close. */
+export const TAPE_SERVE = 50;
+
+export async function getRecentTrades(limit = TAPE_SERVE): Promise<TradeRow[]> {
   const rows = await readFeed();
   history = mergeTradeHistory(history, rows);
   return history.slice(0, limit);
 }
+

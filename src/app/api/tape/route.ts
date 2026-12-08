@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { liveTrades } from "@/lib/buffer";
+
 import { attachMarketMeta, resolveMarketMeta } from "@/lib/markets";
 import { getRecentTrades } from "@/lib/tape";
 
@@ -18,7 +18,9 @@ export async function GET() {
     const rows = await getRecentTrades(50);
     const meta = await resolveMarketMeta(rows.map((row) => row.marketId));
     return NextResponse.json({
-      rows: liveTrades(attachMarketMeta(rows, meta)),
+      // BK-46: closed rows are kept and marked, not dropped. Dropping them is what let a quiet
+      // window serve zero rows after a restart reset the memory-only window.
+      rows: attachMarketMeta(rows, meta),
       fetchedAt: new Date().toISOString(),
     });
   } catch (err) {

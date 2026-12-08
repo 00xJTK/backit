@@ -346,8 +346,14 @@ export function strikeValue(title: string): number | null {
  * the template as published leaves an underscore where the number belongs, so fill it when we can
  * and leave the title untouched when we cannot.
  */
-export function fillTitleBlank(eventTitle: string, marketTitle: string): string {
-  if (!/_{2,}/.test(eventTitle)) return eventTitle;
+export function fillTitleBlank(
+  eventTitle: string | null | undefined,
+  marketTitle: string | null | undefined,
+): string {
+  // BK-44 regression: a tape row with no market title passed `undefined` into strikeValue, which
+  // calls `.trim()` and threw during render — React unmounted the tree and the page went blank.
+  if (typeof eventTitle !== "string" || !/_{2,}/.test(eventTitle)) return eventTitle ?? "";
+  if (typeof marketTitle !== "string") return eventTitle;
   const target = strikeValue(marketTitle);
   if (target === null) return eventTitle;
   return eventTitle.replace(/_{2,}/, `$${formatTarget(target)}`);

@@ -50,11 +50,15 @@ export function mergeTrades(
   incoming: readonly TradeRow[],
   cap: number = BUFFER_CAP,
   nowMs: number = Date.now(),
+  keepClosed = false,
 ): TradeRow[] {
   const byId = new Map<string, TradeRow>();
   for (const row of held) byId.set(row.id, row);
   for (const row of incoming) byId.set(row.id, row);
-  return liveTrades([...byId.values()], nowMs)
+  // BK-46: the tape window keeps closed fills and marks them, so fifty rows can be shown and a
+  // quiet night is not an empty strip. Callers that want the live-only list pass nothing.
+  const merged = keepClosed ? [...byId.values()] : liveTrades([...byId.values()], nowMs);
+  return merged
     .sort((left, right) => timeOf(right) - timeOf(left))
     .slice(0, cap);
 }

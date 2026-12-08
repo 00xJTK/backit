@@ -2,10 +2,10 @@
 
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
-**Tickets:** 48  
-**OPEN:** 11  **PARKED:** 3  **DONE:** 31  **CUT:** 3  
+**Tickets:** 49  
+**OPEN:** 11  **PARKED:** 3  **DONE:** 32  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `2323b36`  
+**Code base:** `f0e980b`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -55,6 +55,7 @@
 | BK-43 | OPEN | 0.15d | G3 | R-QUAL-2 | A 404 that Next will actually send, from the proxy, before the shell streams | — |
 | BK-44 | DONE | 0.05d | G3 | R-FR-5, R-QUAL-2 | Polymarket leaves the level blank in some event titles, and we printed the blank | — |
 | BK-45 | DONE | 0.05d | G3 | R-FR-1, R-QUAL-3 | The tape's Back button sent the amount under a key Jupiter does not read | — |
+| BK-46 | DONE | 0.15d | G3 | R-FR-1, R-QUAL-3 | The tape's fifty-row window served nothing, because three layers dropped closed rows | — |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
 | BS-02 | DONE | - | - | — | DNS record backorfade.agoro.com.ng (Temi) | — |
 | BS-03 | CUT | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |

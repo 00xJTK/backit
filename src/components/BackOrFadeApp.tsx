@@ -17,7 +17,7 @@ import {
 } from "@/components/ZineTapeRow";
 import { WalletPopover } from "@/components/WalletPopover";
 import { ExternalLinkIcon, ShareIcon, SortIcon, WalletIcon } from "@/components/ZineIcons";
-import { liveTrades, mergeTrades, nextPollDelayMs, rowsNeedDetail, TAPE_POLL_MS } from "@/lib/buffer";
+import { mergeTrades, nextPollDelayMs, rowsNeedDetail, TAPE_POLL_MS } from "@/lib/buffer";
 import { positionsNote, positionsProblemFor, type PositionsProblem } from "@/lib/positions-state";
 import type { OpenPosition, TraderRow, TrendingMarket, UserBetRecord } from "@/lib/feed";
 import { closeLabel, fillTitleBlank, strikeLabel } from "@/lib/labels";
@@ -81,7 +81,7 @@ export function BackOrFadeApp({
   const [sizeFilter, setSizeFilter] = useState<SizeFilter>("all");
   const [stakeInput, setStakeInput] = useState<string>("5");
 
-  const [trades, setTrades] = useState<TradeRow[]>(() => liveTrades(initialTrades));
+  const [trades, setTrades] = useState<TradeRow[]>(() => initialTrades.slice(0, 50));
   const [newIds, setNewIds] = useState<Set<string>>(() => new Set());
   const [trending] = useState<TrendingMarket[]>(initialTrending);
   const [traders] = useState<TraderRow[]>(initialTraders);
@@ -163,7 +163,7 @@ export function BackOrFadeApp({
             setNewIds(new Set(fresh.map((r) => r.id)));
             // BK-28: the merge drops closed markets, so a market that closes while the tab is
             // open leaves the Live tab on the next poll instead of ageing beside its own close.
-            return mergeTrades(prev, incoming);
+            return mergeTrades(prev, incoming, 50, Date.now(), true);
           });
         }
       } catch {
@@ -578,7 +578,8 @@ export function BackOrFadeApp({
                                   key,
                                 )
                               }
-                              className="zine-btn min-h-[40px] bg-mint text-ink text-xs font-extrabold px-3.5 py-1.5 rounded-lg font-mono tabular-nums"
+                              disabled={"closed" in m && m.closed === true}
+                              className="zine-btn min-h-[40px] bg-mint text-ink text-xs font-extrabold px-3.5 py-1.5 rounded-lg font-mono tabular-nums disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               YES ${stakeUsd}
                             </button>
@@ -597,7 +598,8 @@ export function BackOrFadeApp({
                                   key,
                                 )
                               }
-                              className="zine-btn min-h-[40px] bg-coral text-white text-xs font-extrabold px-3.5 py-1.5 rounded-lg font-mono tabular-nums"
+                              disabled={"closed" in m && m.closed === true}
+                              className="zine-btn min-h-[40px] bg-coral text-white text-xs font-extrabold px-3.5 py-1.5 rounded-lg font-mono tabular-nums disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               NO ${stakeUsd}
                             </button>
