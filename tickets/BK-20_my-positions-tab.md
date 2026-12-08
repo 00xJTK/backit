@@ -5,7 +5,7 @@ requirements: [R-FR-7, R-FR-1]
 state: OPEN
 owner: Muse
 estimate: 0.4d
-blocked_by: [BK-21]
+blocked_by: [BK-03]
 gate: G4
 ---
 
@@ -41,6 +41,23 @@ open position; with `&status=open` another returned **3**. Fields include `pubke
 - No server storage, no account, no email. Clearing `localStorage` loses only the receipts, never the positions.
 
 ## Restored 2026-12-04 with BK-13.
+
+## Status 2026-12-08 12:15 — built, and one acceptance line rides on the signature
+
+Checked the live site rather than the code: the fourth tab exists, activates, and shows "Connect a
+wallet to see your bets" with the connect control. `/api/positions?ownerPubkey=…&status=open` is
+what the tab reads, receipts are stored per wallet under `backorfade_receipts_v1:<wallet>`, and the
+"Manage on Jupiter" link and both empty states are in place. So the four pieces of this ticket are
+built.
+
+**One lie found and fixed while checking.** Any non-OK response from `/api/positions` set the list to
+empty, and the tab then printed "indexing may lag a few seconds". A throttled key answers 429, so a
+person whose bets were fine was told they were being indexed. It now distinguishes busy from failed
+from empty (`lib/positions-state.ts`, three tests), and the busy line says nothing is lost.
+
+**Not closed, deliberately.** The acceptance that a receipt appears after a confirmed signature
+cannot be proved without a signature. That is BK-03, so this ticket now waits on BK-03 rather than
+on BK-21, and closes the moment that trade lands.
 
 ## Note 2026-12-05
 
