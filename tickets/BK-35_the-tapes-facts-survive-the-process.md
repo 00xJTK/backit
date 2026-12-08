@@ -2,7 +2,7 @@
 id: BK-35
 title: "A restart still starts cold, and the rows it cannot buy stay bare for the tab's life"
 requirements: [R-FR-5, R-DIST-1]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.5d
 blocked_by: []
@@ -53,3 +53,26 @@ restart held 11 bare rows out of 25 for the rest of its life.
 Nothing on the browser side changes: a row still keeps its trade id, and a tab that was open
 across a restart still cannot repair rows that left the feed. It no longer needs to, because the
 new process starts with the facts already known.
+
+## Delivered 2026-12-08
+
+Deployed 09:55 CET (`master` `d68cfc5`), verified by a second restart at 09:56.
+
+Gates: `node --test tests/` **114 pass, 0 fail** (5 new), `tsc --noEmit` clean, `eslint` clean on
+the new files (one pre-existing `markets.ts:196:11`), `npm run build` exit 0.
+
+The measurement that matters, both taken from the service's own log and its own API:
+
+| Boot | Warm pass | First poll after the restart |
+|---|---|---|
+| Cold (store deleted) 09:55 | `8/17 markets resolved in 2867ms` | 13 rows, 0 unresolved after the next polls |
+| With the store 09:56 | `17/17 markets resolved in 637ms` | **13 rows, 0 unresolved, immediately, three polls in a row** |
+
+So the cold window this ticket exists for is closed: the second process starts with every market
+the first one had paid for, and the warm pass fills the rest in 637ms instead of spending its
+whole budget on a cold sweep. The store held 14 markets, 26KB, all with close times.
+
+Found and fixed while verifying: `node --test` had no store path set, so a test that resolved a
+market flushed into the repository's own `.cache` on exit. Under `NODE_TEST_CONTEXT` the path now
+goes to the OS temp directory, and the suite leaves the repo untouched.
+
