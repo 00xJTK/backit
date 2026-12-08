@@ -20,7 +20,7 @@ import { ExternalLinkIcon, ShareIcon, SortIcon, WalletIcon } from "@/components/
 import { liveTrades, mergeTrades, nextPollDelayMs, rowsNeedDetail, TAPE_POLL_MS } from "@/lib/buffer";
 import { positionsNote, positionsProblemFor, type PositionsProblem } from "@/lib/positions-state";
 import type { OpenPosition, TraderRow, TrendingMarket, UserBetRecord } from "@/lib/feed";
-import { closeLabel, strikeLabel } from "@/lib/labels";
+import { closeLabel, fillTitleBlank, strikeLabel } from "@/lib/labels";
 import { formatCents, formatUsd, microToCents, shortWallet, type TradeRow } from "@/lib/tape";
 import { MAX_USD, MIN_USD, USDC_MINT } from "@/lib/units";
 
@@ -554,7 +554,7 @@ export function BackOrFadeApp({
                           </span>
                         </div>
                         <h3 className="mt-2 font-bold text-[15px] leading-snug text-ink">
-                          {m.eventTitle}
+                          {fillTitleBlank(m.eventTitle, m.marketTitle)}
                         </h3>
                         {m.marketTitle && m.marketTitle !== m.eventTitle && (
                           <p className="mt-0.5 text-xs text-ink-muted">
@@ -756,7 +756,7 @@ export function BackOrFadeApp({
                                 )}
                               </div>
                               <p className="font-bold text-sm text-ink truncate max-w-[400px]">
-                                {pos.eventTitle}
+                                {fillTitleBlank(pos.eventTitle, pos.marketTitle)}
                               </p>
                               {pos.marketTitle && pos.marketTitle !== pos.eventTitle && (
                                 <p className="text-ink-muted truncate max-w-[400px]">

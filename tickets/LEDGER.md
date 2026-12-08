@@ -2,10 +2,10 @@
 
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
-**Tickets:** 46  
-**OPEN:** 11  **PARKED:** 3  **DONE:** 29  **CUT:** 3  
+**Tickets:** 47  
+**OPEN:** 11  **PARKED:** 3  **DONE:** 30  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `6c7c58b`  
+**Code base:** `5cd5fa5`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
@@ -53,6 +53,7 @@
 | BK-41 | OPEN | 0.25d | G4 | R-FR-5, R-DIST-2 | The shared market page offers a connect prompt and no trade | BK-38 |
 | BK-42 | OPEN | 0.1d | G3 | R-QUAL-2 | The market page sat on a loading line once, making no requests | — |
 | BK-43 | OPEN | 0.15d | G3 | R-QUAL-2 | A 404 that Next will actually send, from the proxy, before the shell streams | — |
+| BK-44 | DONE | 0.05d | G3 | R-FR-5, R-QUAL-2 | Polymarket leaves the level blank in some event titles, and we printed the blank | — |
 | BS-01 | DONE | - | - | — | A funded Solflare wallet (Temi) — received 2026-12-04 | — |
 | BS-02 | DONE | - | - | — | DNS record backorfade.agoro.com.ng (Temi) | — |
 | BS-03 | CUT | - | - | — | Coworker bot token for the hackathon bot (Temi) | — |

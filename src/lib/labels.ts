@@ -339,6 +339,20 @@ export function strikeValue(title: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
+/**
+ * BK-44: Polymarket never filled the blank in some event titles — "Bitcoin above ___ on December
+ * 11?" with the real level in each sub-market ("50,000"). Measured on the live events feed: four
+ * events carry a blank, and every one of them has a numeric market title that answers it. Printing
+ * the template as published leaves an underscore where the number belongs, so fill it when we can
+ * and leave the title untouched when we cannot.
+ */
+export function fillTitleBlank(eventTitle: string, marketTitle: string): string {
+  if (!/_{2,}/.test(eventTitle)) return eventTitle;
+  const target = strikeValue(marketTitle);
+  if (target === null) return eventTitle;
+  return eventTitle.replace(/_{2,}/, `$${formatTarget(target)}`);
+}
+
 function formatTarget(value: number): string {
   return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value);
 }
