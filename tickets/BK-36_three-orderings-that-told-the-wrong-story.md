@@ -2,7 +2,7 @@
 id: BK-36
 title: "Trending ranks the wrong column, traders ranks size instead of skill, and the tape stops at twenty"
 requirements: [R-FR-5, R-QUAL-1, R-DIST-1]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.5d
 blocked_by: []
@@ -64,3 +64,25 @@ honest ceiling. The window needs no extra requests, so it costs nothing against 
 The test suite was leaving a store file in `/tmp` that hydrated into the next run and hid the cache
 miss `BK-24` asserts on. The test store path is now per-process, so a run cannot inherit another's
 facts.
+
+**The one that got past the tests.** The first deploy ranked traders correctly in
+`leaderboard.ts` and changed nothing on the site: the route and the page call `getTopTraders` in
+`lib/feed.ts`, which fetched the leaderboard itself and returned upstream's order. Rank one was
+still the one-bet wallet. The unit test proved the rule and could not prove the route used it; the
+live check caught it in one request. `feed.ts` now delegates, and the second copy is deleted.
+
+## Delivered 2026-12-08
+
+Deployed 10:57 CET (`da900af`). Gates: 121 tests pass, `tsc` clean, `eslint` silent, build exit 0.
+
+Live, from the running service:
+
+- Trending, first four: **Fed Decision in December? $8,181,471 today** / Bitcoin 2026 $1,636,504 /
+  French Presidential $1,185,808 / Elon tweets $1,012,315. Before the change, lifetime volume put
+  Bitcoin first and the tab barely moved day to day.
+- Traders, first four: **92.9% over 280 bets**, 77.2% over 618, 73.3% over 30, 72.0% over 25. Before
+  the change, rank one was a wallet with one bet and a 100% win rate.
+- Tape window: 20 → 21 → 22 rows across two and a half minutes, which is the merge working. The tape
+  itself showed 8 rows because only 8 of those 22 fills were on markets still open; the rest are
+  dropped by design (BK-28). **Two new fills in two and a half minutes** is how quiet the feed was,
+  so "fifty rows" is now a ceiling the feed has to reach, not a limit the code imposes.
