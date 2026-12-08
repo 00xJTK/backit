@@ -18,6 +18,7 @@
  */
 
 import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 /** Facts kept on disk. The tape needs tens; trending a few hundred; this leaves room to grow. */
@@ -48,9 +49,15 @@ interface StoreFile {
 /**
  * Where the facts live. Overridable so tests never touch the deployed file, and so a future
  * deploy can point it at a persistent volume without a code change.
+ *
+ * Under `node --test` the path moves to the OS temp directory: a test that resolves a market
+ * would otherwise flush into the repository's own `.cache` on exit.
  */
 export function marketStorePath(): string {
-  return process.env.BACKIT_MARKET_STORE ?? join(process.cwd(), ".cache", "market-facts.json");
+  const configured = process.env.BACKIT_MARKET_STORE;
+  if (configured) return configured;
+  if (process.env.NODE_TEST_CONTEXT) return join(tmpdir(), "backit-market-facts.test.json");
+  return join(process.cwd(), ".cache", "market-facts.json");
 }
 
 function asTextOrNull(value: unknown): string | null {
