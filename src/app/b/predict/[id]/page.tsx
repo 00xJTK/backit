@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { InkCharacter } from "@/components/InkCharacter";
 import { eventTitle, getMarket, readMarket } from "@/lib/jupiter";
@@ -178,6 +179,11 @@ async function loadMarket(id: string): Promise<LoadedMarket> {
 async function PredictMarketContent({ id, now }: { id: string; now: number }) {
   const result = await loadMarket(id);
   if (!result.ok) {
+    // BK-40: Jupiter answered 404, so this route answers 404 too instead of serving a 200 that a
+    // crawler, a link preview or a judge's tooling will index as a real market. `notFound()` keeps
+    // the market's own copy by rendering this segment's not-found boundary. Busy is not missing:
+    // a throttled or broken upstream still renders this page with a 200 and a retry.
+    if (result.kind === "missing") notFound();
     return result.kind === "busy" ? (
       <MarketBusy title={result.title} message={result.message} />
     ) : (
@@ -234,8 +240,9 @@ function MarketBusy({ title, message }: { title: string; message: string }) {
 }
 
 /**
- * A market that truly could not be read: 404 or a refusal we cannot classify. No badge here
- * says "closed", because no upstream body said so.
+ * A market that truly could not be read but is not missing: a refusal we cannot classify.
+ * No badge here says "closed", because no upstream body said so. (A 404 from Jupiter is a
+ * missing market and leaves this page for `notFound()`; see BK-40.)
  */
 function MarketUnavailable({ title, message }: { title: string; message: string }) {
   return (
