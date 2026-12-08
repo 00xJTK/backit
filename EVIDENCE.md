@@ -123,4 +123,36 @@ appears on sports markets, as BK-29's Step 1 shows.
 
 ## Step 4 — live, after deploy
 
+Deployed 2026-12-08 08:44 CET: branch `bk29` merged to `master` as `f039d0f` (BK-29 `613797a`…
+`1ddee28`, BK-33 `613797a`), `npm run build` clean, `backit.service` restarted once.
+Read from `http://127.0.0.1:3210/api/tape` immediately after the restart:
+
+| poll | rows | unresolved | ms |
+|---|---|---|---|
+| 1 (cold) | 20 | 18 | 1340 |
+| 2 | 8 | 2 | 4055 |
+| 3 | 7 | 0 | 659 |
+| 4 | 7 | 0 | 287 |
+| 5 | 7 | 0 | 289 |
+| 6 | 7 | 0 | 156 |
+| 7 | 7 | 0 | 157 |
+
+Same shape as the branch measurement: the cold poll cannot buy 18 lookups inside one 3-second
+budget, the next poll mops up, and the tape is then fully resolved at 150–300ms. The feed was
+quiet at this hour (7 live rows), which is why the row count is lower than the 18 above.
+
+Through the public link (`https://wrote-represents-spencer-principle.trycloudflare.com`):
+
+- `/api/tape` → 200 in 398ms, 7 rows, **0 unresolved**, and a row carrying its full rules text
+  ("This market will resolve to \"Up\" if the 60-second time-weighted average price (TWAP) of
+  Solana…").
+- `/b/predict/POLY-7652821-1` → 200 in 601ms, `Market rules` present once, `No rules text
+  published` 0, `MARKET BUSY` 0, `Too many requests` 0. BK-29's last open bullet, which could not
+  be checked while the call was throttled, now passes on the live build.
+
+**Still true, and named rather than hidden:** the first poll after a restart is cold, so a visitor
+arriving in the first ten seconds sees bare rows. The durable fix is to persist the resolved facts
+to disk and warm them at boot, plus re-poll once at 2.5s when a response comes back with unresolved
+rows. That is follow-up work, not part of this ticket.
+
 
