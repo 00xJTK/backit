@@ -1,9 +1,7 @@
 import { attachMarketMeta, resolveMarketMeta } from "@/lib/markets";
 import { getRecentTrades, type TradeRow } from "@/lib/tape";
-import { JupiterError } from "@/lib/jupiter";
+import { getTopTraders as readRankedTraders } from "@/lib/leaderboard";
 import { getTrendingTab, type TrendingEmptyReason, type TrendingRow } from "@/lib/trending";
-
-const API = "https://api.jup.ag/prediction/v1";
 
 /**
  * BK-30: the Trending row shape now lives in `lib/trending.ts`, next to the only selection that
@@ -44,50 +42,21 @@ export interface OpenPosition {
   valueText: string | null;
 }
 
-function apiHeaders(): Record<string, string> {
-  const key = process.env.JUPITER_API_KEY;
-  return key ? { "x-api-key": key } : {};
-}
-
-interface RawLeaderboardEntry {
-  ownerPubkey?: string;
-  winRatePct?: number | string;
-  totalVolumeUsd?: number | string;
-  predictionsCount?: number | string;
-  correctPredictions?: number | string;
-  wrongPredictions?: number | string;
-}
-
-let tradersCache: { at: number; rows: TraderRow[] } | null = null;
-const TRADERS_TTL_MS = 60_000;
-
+/**
+ * BK-36: this used to return upstream's order untouched, which is volume, so rank one was a
+ * wallet with one settled bet. The ranking now lives in one place — `leaderboard.ts`, which also
+ * carries the measured reason profit is not used — so there is no second copy left to drift.
+ */
 export async function getTopTraders(limit = 20): Promise<TraderRow[]> {
-  if (tradersCache && Date.now() - tradersCache.at < TRADERS_TTL_MS) {
-    return tradersCache.rows.slice(0, limit);
-  }
-  const res = await fetch(`${API}/leaderboards`, {
-    headers: apiHeaders(),
-    cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!res.ok) throw new JupiterError(`Leaderboards returned ${res.status}`, 502);
-  const body = (await res.json()) as { data?: RawLeaderboardEntry[] };
-
-  const rows: TraderRow[] = [];
-  for (const r of body.data ?? []) {
-    if (!r.ownerPubkey) continue;
-    rows.push({
-      ownerPubkey: String(r.ownerPubkey),
-      winRatePct: Number(r.winRatePct ?? 0),
-      totalVolumeUsd: Number(r.totalVolumeUsd ?? 0),
-      predictionsCount: Number(r.predictionsCount ?? 0),
-      correctPredictions: Number(r.correctPredictions ?? 0),
-      wrongPredictions: Number(r.wrongPredictions ?? 0),
-    });
-  }
-
-  tradersCache = { at: Date.now(), rows };
-  return rows.slice(0, limit);
+  const ranked = await readRankedTraders(limit);
+  return ranked.map((trader) => ({
+    ownerPubkey: trader.ownerPubkey,
+    winRatePct: trader.winRatePct,
+    totalVolumeUsd: trader.volumeMicro,
+    predictionsCount: trader.predictions,
+    correctPredictions: trader.correct,
+    wrongPredictions: Math.max(0, trader.predictions - trader.correct),
+  }));
 }
 
 export async function getInitialFeedData(): Promise<{
