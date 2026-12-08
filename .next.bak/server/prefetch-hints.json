@@ -1,0 +1,143 @@
+{
+  "/_global-error": {
+    "hints": 114752,
+    "slots": {
+      "children": {
+        "hints": 114848,
+        "slots": null
+      }
+    }
+  },
+  "/_not-found": {
+    "hints": 114752,
+    "slots": {
+      "children": {
+        "hints": 114784,
+        "slots": {
+          "children": {
+            "hints": 114848,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "/b/predict/[id]": {
+    "hints": 16448,
+    "slots": {
+      "children": {
+        "hints": 16480,
+        "slots": {
+          "children": {
+            "hints": 16480,
+            "slots": {
+              "children": {
+                "hints": 16480,
+                "slots": {
+                  "children": {
+                    "hints": 16544,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/dev/mirror": {
+    "hints": 114752,
+    "slots": {
+      "children": {
+        "hints": 114784,
+        "slots": {
+          "children": {
+            "hints": 114784,
+            "slots": {
+              "children": {
+                "hints": 114848,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/dev/share": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/dev/trending": {
+    "hints": 114752,
+    "slots": {
+      "children": {
+        "hints": 114784,
+        "slots": {
+          "children": {
+            "hints": 114784,
+            "slots": {
+              "children": {
+                "hints": 114848,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/": {
+    "hints": 114752,
+    "slots": {
+      "children": {
+        "hints": 114848,
+        "slots": null
+      }
+    }
+  },
+  "/privacy": {
+    "hints": 114752,
+    "slots": {
+      "children": {
+        "hints": 114784,
+        "slots": {
+          "children": {
+            "hints": 114848,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "/terms": {
+    "hints": 114752,
+    "slots": {
+      "children": {
+        "hints": 114784,
+        "slots": {
+          "children": {
+            "hints": 114848,
+            "slots": null
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+{
+  "/api/actions/predict/[marketId]/route": "app/api/actions/predict/[marketId]/route.js"
+}

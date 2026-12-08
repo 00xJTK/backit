@@ -1,0 +1,9 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../src/app/b/layout.tsx"],"sourcesContent":["import type { ReactNode } from \"react\";\n\nexport default function BlinkLayout({ children }: { children: ReactNode }) {\n  return <>{children}</>;\n}\n"],"names":["BlinkLayout","children"],"mappings":"iCAEe,SAASA,AAAY,UAAEC,CAAQ,CAA2B,EACvE,MAAO,CAAA,EAAA,EAAA,GAAA,EAAA,EAAA,QAAA,CAAA,UAAGA,GACZ"}},
+    {"offset": {"line": 0, "column": 139}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 146}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 174}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}

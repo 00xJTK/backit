@@ -1,0 +1,221 @@
+{
+  "version": 3,
+  "pages404": true,
+  "appType": "app",
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [],
+  "onMatchHeaders": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/api/actions/perp/[symbol]",
+      "regex": "^/api/actions/perp/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPsymbol": "nxtPsymbol"
+      },
+      "namedRegex": "^/api/actions/perp/(?<nxtPsymbol>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/actions/predict/[marketId]",
+      "regex": "^/api/actions/predict/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPmarketId": "nxtPmarketId"
+      },
+      "namedRegex": "^/api/actions/predict/(?<nxtPmarketId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/og/[type]/[id]",
+      "regex": "^/api/og/([^/]+?)/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtype": "nxtPtype",
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/og/(?<nxtPtype>[^/]+?)/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/b/predict/[id]",
+      "regex": "^/b/predict/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/b/predict/(?<nxtPid>[^/]+?)(?:/)?$",
+      "prefetchSegmentDataRoutes": [
+        {
+          "destination": "/b/predict/[id].segments/b/predict/$d$id$segment",
+          "source": "^/b/predict/(?<nxtPid>[^/]+?)\\.segments/b/predict/\\$d\\$id(?<segment>/__PAGE__\\.segment\\.rsc|\\.segment\\.rsc)(?:/)?$",
+          "routeKeys": {
+            "nxtPid": "nxtPid"
+          }
+        }
+      ]
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/actions.json",
+      "regex": "^/actions\\.json(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/actions\\.json(?:/)?$"
+    },
+    {
+      "page": "/api/mirror/order",
+      "regex": "^/api/mirror/order(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/mirror/order(?:/)?$"
+    },
+    {
+      "page": "/api/mirror/sell",
+      "regex": "^/api/mirror/sell(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/mirror/sell(?:/)?$"
+    },
+    {
+      "page": "/api/positions",
+      "regex": "^/api/positions(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/positions(?:/)?$"
+    },
+    {
+      "page": "/api/tape",
+      "regex": "^/api/tape(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/tape(?:/)?$"
+    },
+    {
+      "page": "/api/traders",
+      "regex": "^/api/traders(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/traders(?:/)?$"
+    },
+    {
+      "page": "/api/trades",
+      "regex": "^/api/trades(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/trades(?:/)?$"
+    },
+    {
+      "page": "/api/trending",
+      "regex": "^/api/trending(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/trending(?:/)?$"
+    },
+    {
+      "page": "/dev/mirror",
+      "regex": "^/dev/mirror(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dev/mirror(?:/)?$"
+    },
+    {
+      "page": "/dev/share",
+      "regex": "^/dev/share(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dev/share(?:/)?$"
+    },
+    {
+      "page": "/dev/trending",
+      "regex": "^/dev/trending(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dev/trending(?:/)?$"
+    },
+    {
+      "page": "/favicon.ico",
+      "regex": "^/favicon\\.ico(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/favicon\\.ico(?:/)?$"
+    },
+    {
+      "page": "/icon.svg",
+      "regex": "^/icon\\.svg(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/icon\\.svg(?:/)?$"
+    },
+    {
+      "page": "/manifest.webmanifest",
+      "regex": "^/manifest\\.webmanifest(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/manifest\\.webmanifest(?:/)?$"
+    },
+    {
+      "page": "/opengraph-image",
+      "regex": "^/opengraph\\-image(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/opengraph\\-image(?:/)?$"
+    },
+    {
+      "page": "/privacy",
+      "regex": "^/privacy(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/privacy(?:/)?$"
+    },
+    {
+      "page": "/robots.txt",
+      "regex": "^/robots\\.txt(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/robots\\.txt(?:/)?$"
+    },
+    {
+      "page": "/terms",
+      "regex": "^/terms(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/terms(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": true,
+    "dynamicRSCPrerender": true
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  },
+  "ppr": {
+    "chain": {
+      "headers": {
+        "next-resume": "1"
+      }
+    }
+  }
+}

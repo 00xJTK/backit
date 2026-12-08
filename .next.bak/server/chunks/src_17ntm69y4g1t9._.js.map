@@ -1,0 +1,9 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../src/instrumentation.ts"],"sourcesContent":["/**\n * BK-35. Runs once when the server process starts, before the first request is served.\n *\n * The warm pass is fired and not awaited: a slow or throttled upstream must never delay the site\n * opening. A failure inside it is logged and ignored.\n */\nexport async function register(): Promise<void> {\n  if (process.env.NEXT_RUNTIME !== \"nodejs\") return;\n  const { warmTapeCache } = await import(\"./lib/warm.ts\");\n  void warmTapeCache();\n}\n"],"names":["register","warmTapeCache"],"mappings":"kBAMO,eAAeA,EAEpB,GAAM,eAAEC,CAAa,CAAE,CAAG,MAAA,EAAA,CAAA,CAAA,OACrBA,GACP"}},
+    {"offset": {"line": 0, "column": 119}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 126}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 286}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}

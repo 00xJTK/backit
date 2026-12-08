@@ -1,0 +1,3 @@
+{
+  "/api/actions/perp/[symbol]/route": "app/api/actions/perp/[symbol]/route.js"
+}

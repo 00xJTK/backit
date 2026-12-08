@@ -145,7 +145,12 @@ export interface OrderRequest {
   marketId: string;
   isYes: boolean;
   isBuy: boolean;
-  depositMicro: string;
+  /**
+   * BK-45: Jupiter reads `depositAmount`, not `depositMicro`. Sent under the wrong key, the order
+   * comes back 400 "Please enter an amount" and no wallet prompt ever opens — which is exactly what
+   * the tape's Back button did until this was measured against the order endpoint at 22:25.
+   */
+  depositAmount: string;
   depositMint: string;
 }
 

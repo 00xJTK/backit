@@ -1,0 +1,5 @@
+User-Agent: *
+Allow: /
+Disallow: /dev/
+Disallow: /api/
+

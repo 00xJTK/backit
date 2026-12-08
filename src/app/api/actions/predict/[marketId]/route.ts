@@ -86,7 +86,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ marketId: stri
       marketId,
       isYes: side === "yes",
       isBuy: true,
-      depositMicro: usdToMicro(amount),
+      depositAmount: usdToMicro(amount),
       depositMint: USDC_MINT,
     });
 

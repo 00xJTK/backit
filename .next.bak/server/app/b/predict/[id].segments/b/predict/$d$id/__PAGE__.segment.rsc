@@ -1,0 +1,46 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/42vwid8f-dyz9.js"
+3:"/_next/static/chunks/1eofnwa8fj2b-.js"
+4:"/_next/static/chunks/19p-27mra4quy.js"
+5:I[71003,["$2","$3","$4"],"SolanaProviders"]
+6:"/_next/static/chunks/3-tnfsmfboyis.js"
+7:I[39756,["$6"],"default"]
+8:"/_next/static/chunks/2gu0xwgitps4s.js"
+9:I[58298,["$2","$3","$4","$8"],"default"]
+a:I[37457,["$6"],"default"]
+b:"/_next/static/chunks/42yk2dasuidrs.js"
+c:I[9702,["$2","$3","$4","$b"],"InkCharacter"]
+d:I[22016,["$2","$3","$4","$b"],""]
+1a:"$Sreact.suspense"
+1c:I[97367,["$6"],"OutletBoundary"]
+20:"ViewportBoundary"
+21:I[97367,["$6"],"$20"]
+22:"MetadataBoundary"
+23:I[97367,["$6"],"$22"]
+:HL["/_next/static/chunks/0k8_kt6-uolty.css","style"]
+f:X
+10:X
+10:300
+13:X
+16:X
+16:C
+1f:X
+19:[["children",{"s":"__PAGE__","h":16546,"d":{"r":["$","$1","c",{"children":[["$","$1a",null,{"fallback":["$","div",null,{"className":"min-h-screen px-3 sm:px-4 py-10","children":["$","div",null,{"className":"paper-sheet mx-auto max-w-xl rounded-2xl border-2 border-ink shadow-[4px_4px_0_#18181B] p-7 space-y-4 animate-pulse","children":[["$","div",null,{"className":"h-4 w-32 rounded bg-ink/15"}],["$","div",null,{"className":"h-8 w-3/4 rounded bg-ink/15"}],["$","div",null,{"className":"grid grid-cols-2 gap-3 pt-2","children":[["$","div",null,{"className":"h-20 rounded-xl bg-white border border-ink/20"}],["$","div",null,{"className":"h-20 rounded-xl bg-white border border-ink/20"}]]}]]}]}],"children":"$L1b"}],[["$","script","script-0",{"src":"/_next/static/chunks/42yk2dasuidrs.js","async":true}]],["$","$L1c",null,{"children":["$","$1a",null,{"name":"Next.MetadataOutlet","children":"$@1d"}]}]]}],"p":"$@1e","v":"$1f","s":"$10"}}]]
+17:[["children",{"s":{"n":"id","t":"d","k":null,"s":[]},"h":16482,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$La",null,{}],"notFound":[["$","div",null,{"className":"min-h-screen px-3 sm:px-4 py-10","children":["$","div",null,{"className":"paper-sheet mx-auto max-w-xl rounded-2xl border-2 border-ink shadow-[4px_4px_0_#18181B] p-6 sm:p-8 space-y-4 text-center","children":[["$","$Lc",null,{"variant":"expired","className":"w-20 h-16 mx-auto"}],["$","span",null,{"className":"inline-block px-2.5 py-0.5 text-xs font-mono font-bold bg-coral-wash text-ink border border-ink rounded","children":"BACK OR FADE · MARKET UNAVAILABLE"}],["$","h1",null,{"className":"font-[family-name:var(--font-display)] text-2xl font-bold text-ink","children":"Market unavailable"}],["$","p",null,{"className":"text-sm text-ink-muted max-w-md mx-auto","children":"Jupiter has no market with this id."}],["$","div",null,{"className":"pt-2","children":["$","$Ld",null,{"href":"/","className":"zine-btn inline-flex items-center justify-center bg-cobalt text-white text-xs font-extrabold px-4 py-2.5 rounded-xl","children":"← Back to Live Tape"}]}]]}]}],[]]}]]}],"p":"$@18","v":"$16","s":"$10"},"c":"$Q19"}]]
+14:[["children",{"s":"predict","h":16482,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$La",null,{}]}]]}],"p":"$@15","v":"$16","s":"$10"},"c":"$Q17"}]]
+11:[["children",{"s":"b","h":16482,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$La",null,{}]}]]}],"p":"$@12","v":"$13","s":"$10"},"c":"$Q14"}]]
+26:X
+29:X
+0:{"t":{"t":{"s":"","h":16466,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0k8_kt6-uolty.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/42vwid8f-dyz9.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/1eofnwa8fj2b-.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/19p-27mra4quy.js","async":true}]],["$","html",null,{"lang":"en","className":"FFV24q_variable PBRTeq_variable Zi-nTW_variable h-full antialiased","children":["$","body",null,{"className":"min-h-full flex flex-col","children":["$","$L5",null,{"children":["$","$L7",null,{"parallelRouterKey":"children","error":"$9","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/_next/static/chunks/2gu0xwgitps4s.js","async":true}]],"template":["$","$La",null,{}],"notFound":[["$","div",null,{"className":"min-h-screen px-3 sm:px-4 py-12","children":["$","div",null,{"className":"paper-sheet mx-auto max-w-lg rounded-2xl border-2 border-ink shadow-[4px_4px_0_#18181B] p-7 text-center space-y-4","children":[["$","$Lc",null,{"variant":"expired","className":"w-24 h-24 mx-auto"}],["$","span",null,{"className":"inline-block px-2.5 py-0.5 text-xs font-mono font-bold bg-coral-wash text-coral border border-ink rounded","children":"404 · NOT FOUND"}],["$","h1",null,{"className":"font-[family-name:var(--font-display)] text-2xl font-bold text-ink","children":"Page or market not found"}],["$","p",null,{"className":"text-sm text-ink-muted","children":"This link does not point to an active prediction market or page on Back or Fade."}],["$","div",null,{"className":"pt-2","children":["$","$Ld",null,{"href":"/","className":"zine-btn inline-flex items-center justify-center bg-cobalt text-white text-xs font-extrabold px-4 py-2.5 rounded-xl","children":"← Back to Live Tape"}]}]]}]}],[]]}]}]}]}]]}],"p":"$@e","v":"$f","s":"$10"},"c":"$Q11"},"h":{"r":["$","$1","h",{"children":[null,["$","$L21",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L23",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1a",null,{"name":"Next.Metadata","children":"$L24"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@25","v":"$26","s":"$10"}},"u":"$@27","a":"$@28","b":"t0CHgshwowHOkW-H9L0vq","r":"$29"}
+10:C
+26:C
+29:C
+1f:C
+13:C
+f:C
+27:true
+28:[5795]
+18:"$undefined"
+15:"$undefined"
+12:"$undefined"
+e:"$undefined"
