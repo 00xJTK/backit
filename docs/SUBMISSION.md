@@ -25,8 +25,7 @@ Shorter variant, 116 characters, if the field is tight:
 
 **Repo:** https://github.com/00xJTK/backit
 
-**Live:** https://wrote-represents-spencer-principle.trycloudflare.com (temporary tunnel in front of
-this build)
+**Live:** https://backorfade.agoro.com.ng
 
 **Video:** PENDING (BK-19)
 
@@ -64,7 +63,7 @@ along with the polls that failed before it worked.
 
 What works: the tape, market pages with their rules and close times, trending, traders, positions,
 and Back or Fade building a real transaction for you to sign. It is also testable without you: the
-whole suite runs on `npm test`, 114 tests, no network and no browser.
+whole suite runs on `npm test`, 127 tests, no network and no browser.
 
 What does not, and we would rather say so than let a judge find it: X does not unfurl Blink shares
 without an approval from Dialect that is not ours to grant, so shares are plain links for now. Perps
