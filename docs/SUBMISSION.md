@@ -78,7 +78,10 @@ are price-only, because pushing a perps order needs an order API Jupiter does no
 ticket was closed rather than faked. Sports lines appear only on sports markets, since crypto
 Up/Down windows carry none.
 
-**Real trade signature:** PENDING (BK-03 — one mainnet position, signed, linked on Solscan)
+**Real trade signature:** 3giBiSaYCcnP87xNext2zzje5jc4jLqrAVLvbAKCbQ6yjAEnGJ945N7WuBFohFs6LJFvaFXZFAjrWWuaJ4MTDFpj
+
+Wallet `CtHUits91ef7sxXgNKv8sfHtu3mcdigsjNi1ocbYBPuU`, market `POLY-7664624-0` ("Up"), 5.00 USDC paid for 4.9945 contracts at
+2026-12-08 20:56:22 UTC. Slot 479134498, no error. https://solscan.io/tx/3giBiSaYCcnP87xNext2zzje5jc4jLqrAVLvbAKCbQ6yjAEnGJ945N7WuBFohFs6LJFvaFXZFAjrWWuaJ4MTDFpj
 
 ---
 

@@ -2,7 +2,7 @@
 id: BK-03
 title: "One real mainnet prediction trade, signed and linked"
 requirements: [R-FR-1, R-QUAL-3]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.5d
 blocked_by: []
@@ -10,6 +10,29 @@ gate: G2
 ---
 
 # BK-03 — One real mainnet prediction trade, signed and linked
+
+## Done 2026-12-08 20:56:22 UTC, verified against the chain by me
+
+```
+signature  3giBiSaYCcnP87xNext2zzje5jc4jLqrAVLvbAKCbQ6yjAEnGJ945N7WuBFohFs6LJFvaFXZFAjrWWuaJ4MTDFpj
+wallet     CtHUits91ef7sxXgNKv8sfHtu3mcdigsjNi1ocbYBPuU
+market     POLY-7664624-0  "Up"   (a Solana Up or Down window, close 20:56:40 UTC)
+slot       479134498
+status     err: null — the transaction succeeded
+paid       5.000000 USDC   (5.123036 -> 0.123036)
+received   4.9945 contracts
+```
+
+Read with `getTransaction` against `solana-rpc.publicnode.com`, not from a client report. The wallet
+holds 7.49 YES contracts on that market at a cost of $4.87, which the prediction API confirms, so this
+is a real position and not a transfer that looked like one.
+
+Solscan: https://solscan.io/tx/3giBiSaYCcnP87xNext2zzje5jc4jLqrAVLvbAKCbQ6yjAEnGJ945N7WuBFohFs6LJFvaFXZFAjrWWuaJ4MTDFpj
+
+**What this closes:** BK-03, and BK-21 — a transaction was built, prompted, signed and confirmed
+through the app's drawer. **What it does not close:** BK-19 (no video was recorded) and BK-20's receipt
+line (that receipt lives in the browser that signed, which I cannot read from here).
+
 
 ## What it must prove
 

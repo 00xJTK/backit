@@ -2,12 +2,17 @@
 id: BK-21
 title: "Wallet connect and the sign drawer, on the real page and not a harness"
 requirements: [R-FR-1, R-FR-7]
-state: OPEN
+state: DONE
 owner: Muse
 estimate: 0.4d
 blocked_by: [BK-03]
 gate: G3
 ---
+
+**Closed 2026-12-08.** A real transaction was built by the app's order route, prompted, signed in the
+wallet and confirmed on chain: `3giBiSaYCcnP87xNext2zzje5jc4jLqrAVLvbAKCbQ6yjAEnGJ945N7WuBFohFs6LJFvaFXZFAjrWWuaJ4MTDFpj` (slot 479134498, err null). The fault that stood in the way was
+BK-45 — the tape sent the amount under `depositMicro` and Jupiter refused before a transaction existed,
+so no prompt ever appeared.
 
 # BK-21 — The drawer
 

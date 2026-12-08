@@ -3,16 +3,16 @@
 **Generated** by `tools/ledger.py` — do not edit by hand.
 
 **Tickets:** 49  
-**OPEN:** 11  **PARKED:** 3  **DONE:** 32  **CUT:** 3  
+**OPEN:** 9  **PARKED:** 3  **DONE:** 34  **CUT:** 3  
 **Requirements:** 14  
-**Code base:** `f0e980b`  
+**Code base:** `e38c9c4`  
 **Deadline:** Tuesday 8 December 2026, 16:00 ET
 
 | id | state | est | gate | requirements | blocked_by | title |
 |---|---|---|---|---|---|---|
 | BK-01 | DONE | 0.1d | G1 | R-FR-1 | Gate 1: prove Jupiter answers from this box | — |
 | BK-02 | DONE | 0.3d | G1 | R-FR-1, R-FR-2, R-QUAL-2 | Scaffold, shared CORS, actions.json, prediction GET | — |
-| BK-03 | OPEN | 0.5d | G2 | R-FR-1, R-QUAL-3 | One real mainnet prediction trade, signed and linked | — |
+| BK-03 | DONE | 0.5d | G2 | R-FR-1, R-QUAL-3 | One real mainnet prediction trade, signed and linked | — |
 | BK-04 | OPEN | 0.5d | G2 | R-FR-2, R-FR-3 | HTTPS, then zero errors in the Dialect inspector | — |
 | BK-05 | DONE | 0.5d | G3 | R-FR-4, R-QUAL-1 | OG cards that survive a dead market | — |
 | BK-06 | DONE | 0.5d | G3 | R-FR-1, R-QUAL-1 | Perps surface: a real price, and a link that actually trades | — |
@@ -30,7 +30,7 @@
 | BK-18 | DONE | 0.3d | G3 | R-FR-1, R-FR-5 | Fade: take the other side of the row in one tap | BK-14 |
 | BK-19 | OPEN | 0.4d | G5 | R-DIST-2, R-FR-5 | The ninety-second demo, captured rather than described | BK-03 |
 | BK-20 | OPEN | 0.4d | G4 | R-FR-7, R-FR-1 | My Positions: a fourth tab, a connected wallet, and every position, and every receipt | BK-03 |
-| BK-21 | OPEN | 0.4d | G3 | R-FR-1, R-FR-7 | Wallet connect and the sign drawer, on the real page and not a harness | BK-03 |
+| BK-21 | DONE | 0.4d | G3 | R-FR-1, R-FR-7 | Wallet connect and the sign drawer, on the real page and not a harness | BK-03 |
 | BK-22 | DONE | 0.2d | G5 | R-QUAL-3, R-DIST-1 | Page hygiene: privacy, terms, 404, error, robots, manifest | — |
 | BK-23 | CUT | 0.4d | G3 | R-FR-5, R-QUAL-3 | Paper Zine theme: tokens, texture, ink mascot | BK-13 |
 | BK-24 | DONE | 0.3d | G3 | R-FR-5, R-QUAL-1 | Market truth: filter on close time, not on a stale status | — |
