@@ -80,8 +80,10 @@ Up/Down windows carry none.
 
 **Real trade signature:** 3giBiSaYCcnP87xNext2zzje5jc4jLqrAVLvbAKCbQ6yjAEnGJ945N7WuBFohFs6LJFvaFXZFAjrWWuaJ4MTDFpj
 
-Wallet `CtHUits91ef7sxXgNKv8sfHtu3mcdigsjNi1ocbYBPuU`, market `POLY-7664624-0` ("Up"), 5.00 USDC paid for 4.9945 contracts at
-2026-12-08 20:56:22 UTC. Slot 479134498, no error. https://solscan.io/tx/3giBiSaYCcnP87xNext2zzje5jc4jLqrAVLvbAKCbQ6yjAEnGJ945N7WuBFohFs6LJFvaFXZFAjrWWuaJ4MTDFpj
+Wallet `CtHUits91ef7sxXgNKv8sfHtu3mcdigsjNi1ocbYBPuU`, 2026-12-08 20:56:22 UTC, slot 479134498, no error: 5.00 USDC out for 4.9945 contracts
+of the market's token, with a successful instruction to the prediction program. The same wallet holds
+7.49 YES contracts on `POLY-7664624-0` ("Up") at a cost of $4.87, which the prediction API reports.
+https://solscan.io/tx/3giBiSaYCcnP87xNext2zzje5jc4jLqrAVLvbAKCbQ6yjAEnGJ945N7WuBFohFs6LJFvaFXZFAjrWWuaJ4MTDFpj
 
 ---
 

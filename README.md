@@ -1,7 +1,8 @@
 # Back or Fade
 
-**Proof it works on mainnet:** https://solscan.io/tx/3giBiSaYCcnP87xNext2zzje5jc4jLqrAVLvbAKCbQ6yjAEnGJ945N7WuBFohFs6LJFvaFXZFAjrWWuaJ4MTDFpj — 5.00 USDC for 4.9945 contracts on
-Jupiter market POLY-7664624-0, signed 2026-12-08 20:56:22 UTC, slot 479134498, no error.
+**Proof it works on mainnet:** https://solscan.io/tx/3giBiSaYCcnP87xNext2zzje5jc4jLqrAVLvbAKCbQ6yjAEnGJ945N7WuBFohFs6LJFvaFXZFAjrWWuaJ4MTDFpj — signed 2026-12-08 20:56:22 UTC, slot
+479134498, no error, 5.00 USDC for 4.9945 contracts through the prediction program. The signing wallet
+holds 7.49 YES contracts on `POLY-7664624-0` ("Up") at a cost of $4.87.
 
 A watch-and-act app for Jupiter Prediction markets. It shows what real traders are doing on Solana
 right now, and lets you take the same side, or the other side, in one tap and one wallet signature.
