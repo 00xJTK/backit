@@ -16,6 +16,7 @@ import {
 import { WalletPopover } from "@/components/WalletPopover";
 import { ExternalLinkIcon, ShareIcon, SortIcon, WalletIcon } from "@/components/ZineIcons";
 import { liveTrades, mergeTrades, nextPollDelayMs, rowsNeedDetail, TAPE_POLL_MS } from "@/lib/buffer";
+import { positionsNote, positionsProblemFor, type PositionsProblem } from "@/lib/positions-state";
 import type { OpenPosition, TraderRow, TrendingMarket, UserBetRecord } from "@/lib/feed";
 import { closeLabel, strikeLabel } from "@/lib/labels";
 import { formatCents, formatUsd, microToCents, shortWallet, type TradeRow } from "@/lib/tape";
@@ -86,6 +87,8 @@ export function BackOrFadeApp({
   const [reactions, setReactions] = useState<Record<string, RowReaction>>({});
   const [positionsData, setPositionsData] = useState<OpenPosition[] | null>(null);
   const [positionsLoading, setPositionsLoading] = useState(false);
+  /** BK-20: a failed read is not an empty wallet. */
+  const [positionsProblem, setPositionsProblem] = useState<PositionsProblem>(null);
 
   const [solBalance, setSolBalance] = useState<number | null>(null);
   const [usdcBalance, setUsdcBalance] = useState<number | null>(null);
@@ -210,18 +213,19 @@ export function BackOrFadeApp({
     let active = true;
     const addr = publicKey.toBase58();
     fetch(`/api/positions?ownerPubkey=${encodeURIComponent(addr)}`)
-      .then((r) => (r.ok ? r.json() : { data: [] }))
-      .then((body: { data?: OpenPosition[] }) => {
-        if (active) {
-          setPositionsData(body.data ?? []);
-          setPositionsLoading(false);
-        }
+      .then((r) => (r.ok ? r.json() : { data: [], status: r.status }))
+      .then((body: { data?: OpenPosition[]; status?: number }) => {
+        if (!active) return;
+        // BK-20: an empty list only means "no bets" when the read succeeded.
+        setPositionsProblem(positionsProblemFor(body.status ?? 200));
+        setPositionsData(body.data ?? []);
+        setPositionsLoading(false);
       })
       .catch(() => {
-        if (active) {
-          setPositionsData([]);
-          setPositionsLoading(false);
-        }
+        if (!active) return;
+        setPositionsProblem(positionsProblemFor(null));
+        setPositionsData([]);
+        setPositionsLoading(false);
       });
     return () => {
       active = false;
@@ -677,6 +681,7 @@ export function BackOrFadeApp({
                   </button>
                 </div>
               ) : !positionsLoading &&
+                positionsProblem === null &&
                 (!positionsData || positionsData.length === 0) &&
                 storedHistory.length === 0 ? (
                 <div className="zine-card rounded-xl p-6 text-center space-y-3">
@@ -707,6 +712,8 @@ export function BackOrFadeApp({
                     </div>
                     {positionsLoading ? (
                       <p className="text-xs font-mono text-ink-muted">Loading open positions…</p>
+                    ) : positionsNote(positionsProblem) ? (
+                      <p className="text-xs font-mono text-ink-muted">{positionsNote(positionsProblem)}</p>
                     ) : !positionsData || positionsData.length === 0 ? (
                       <p className="text-xs font-mono text-ink-muted">
                         indexing may lag a few seconds
