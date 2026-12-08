@@ -5,6 +5,8 @@ import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { InkCharacter } from "@/components/InkCharacter";
+import { SellPositionDrawer } from "@/components/SellPositionDrawer";
+import { sellButtonLabel } from "@/components/sellPosition";
 import { ShareSheet } from "@/components/ShareSheet";
 import { SignDrawer } from "@/components/SignDrawer";
 import {
@@ -89,6 +91,9 @@ export function BackOrFadeApp({
   const [positionsLoading, setPositionsLoading] = useState(false);
   /** BK-20: a failed read is not an empty wallet. */
   const [positionsProblem, setPositionsProblem] = useState<PositionsProblem>(null);
+  /** BK-38: the row whose sell sheet is open, and a counter that forces a fresh positions read. */
+  const [sellTarget, setSellTarget] = useState<OpenPosition | null>(null);
+  const [positionsReloadKey, setPositionsReloadKey] = useState(0);
 
   const [solBalance, setSolBalance] = useState<number | null>(null);
   const [usdcBalance, setUsdcBalance] = useState<number | null>(null);
@@ -230,7 +235,7 @@ export function BackOrFadeApp({
     return () => {
       active = false;
     };
-  }, [connected, publicKey, activeTab]);
+  }, [connected, publicKey, activeTab, positionsReloadKey]);
 
   const visibleTrades = useMemo(() => {
     const filtered =
@@ -289,6 +294,17 @@ export function BackOrFadeApp({
       setPositionsLoading(true);
     }
     setActiveTab(tab);
+  }
+
+  /**
+   * BK-38: the sale confirmed on Solana. Drop the row at once — it is gone now, and waiting for the
+   * read would leave a position on screen that the wallet no longer holds — then re-read so the
+   * list is the chain's answer, not ours.
+   */
+  function handleSold(positionId: string) {
+    setSellTarget(null);
+    setPositionsData((prev) => (prev ? prev.filter((pos) => pos.id !== positionId) : prev));
+    setPositionsReloadKey((key) => key + 1);
   }
 
   const walletLabel =
@@ -748,15 +764,28 @@ export function BackOrFadeApp({
                                 </p>
                               )}
                             </div>
-                            <a
-                              href="https://jup.ag/prediction"
-                              target="_blank"
-                              rel="noreferrer"
-                              className="zine-btn inline-flex items-center gap-1 bg-white text-cobalt font-mono font-bold px-2.5 py-1.5 rounded-lg shrink-0"
-                            >
-                              Manage on Jupiter
-                              <ExternalLinkIcon className="w-3 h-3" />
-                            </a>
+                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                              {mounted && connected && publicKey && (
+                                <button
+                                  type="button"
+                                  onClick={() => setSellTarget(pos)}
+                                  aria-label={sellButtonLabel(pos)}
+                                  aria-haspopup="dialog"
+                                  className="zine-btn inline-flex items-center gap-1 bg-coral text-white font-mono font-bold px-2.5 py-1.5 rounded-lg"
+                                >
+                                  Sell
+                                </button>
+                              )}
+                              <a
+                                href="https://jup.ag/prediction"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="zine-btn inline-flex items-center gap-1 bg-white text-cobalt font-mono font-bold px-2.5 py-1.5 rounded-lg"
+                              >
+                                Manage on Jupiter
+                                <ExternalLinkIcon className="w-3 h-3" />
+                              </a>
+                            </div>
                           </div>
                         ))}
                       </div>
@@ -839,6 +868,15 @@ export function BackOrFadeApp({
 
       {activeShare && (
         <ShareSheet share={activeShare} onClose={() => setActiveShare(null)} />
+      )}
+
+      {/* BK-38: only a row from the live positions read can open this, never a stored receipt. */}
+      {sellTarget && mounted && connected && publicKey && (
+        <SellPositionDrawer
+          position={sellTarget}
+          onClose={() => setSellTarget(null)}
+          onSold={() => handleSold(sellTarget.id)}
+        />
       )}
 
       {walletOpen && mounted && connected && publicKey && (
