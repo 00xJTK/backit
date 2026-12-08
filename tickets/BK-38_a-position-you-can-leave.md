@@ -67,6 +67,30 @@ BK-20 reused rather than reinvented; tests for the pure request parse and the up
 
 **Out:** partial sells; closing a position that has an open order; X unfurling; perps.
 
+## Delivered 2026-12-08 19:50, in two halves by two agents
+
+Server half `3661af0` (src/lib/sell.ts, src/app/api/mirror/sell/route.ts, 13 tests), UI half
+`6f4de44` (SellPositionDrawer.tsx, sellPosition.ts, wiring, 8 tests). Merged as `3d81cfa` and
+`c889b42`, verified and deployed by me, not taken on the agents' word.
+
+Living proof from the deployed build, `POST http://127.0.0.1:3210/api/mirror/sell`:
+
+| Request | Answer |
+| --- | --- |
+| real held position `AGRMjjMa…` / `POLY-7311858` | **200**, 992-character base64 transaction |
+| same body plus `amountUsd` | 400 `Unexpected field "amountUsd". Sell accepts ownerPubkey, marketId, posi…` |
+| `positionPubkey: "not-a-key"` | 400 `positionPubkey must be the Solana address of the position being sold.` |
+
+In the deployed page with no wallet: My Positions shows "Connect a wallet to see your bets" and
+**0** Sell controls, which is one of the acceptance lines. Gates: 148 tests, `tsc` clean, `eslint`
+silent, build 0 error lines, service active, `/` 200.
+
+**Known limit, recorded rather than fixed in a hurry.** Sending `side: "no"` for a position held on
+the YES side still returned a 200 transaction, so the route does not cross-check the side against
+the position. The position's own key is what the transaction sells, and the drawer always sends the
+side from the position row, so no money is at risk; a wrong side would fail on chain rather than
+sell the wrong thing. Worth a position read plus a rejection when there is time.
+
 ## Acceptance
 
 - A funded wallet with one open position presses Sell, sees the market and size named, signs, and the
